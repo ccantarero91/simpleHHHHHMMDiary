@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Diario HHHHHMM</title>
+        <style>
+            body {
+                font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+                max-width: 600px;
+                margin: 0 auto;
+                padding: 20px;
+                background-color: #f0f2f5;
+                color: #333;
+            }
+            h1 {
+                color: #2c3e50;
+                text-align: center;
+                margin-bottom: 30px;
+            }
+            .card {
+                background: white;
+                padding: 25px;
+                border-radius: 15px;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+                margin-bottom: 20px;
+            }
+            h3 {
+                border-bottom: 2px solid #f0f2f5;
+                padding-bottom: 10px;
+                margin-top: 0;
+                color: #444;
+            }
+
+            label {
+                display: block;
+                margin-top: 20px;
+                font-weight: 700;
+                color: #2c3e50;
+                font-size: 1.05em;
+            }
+            .desc {
+                font-size: 0.85em;
+                color: #7f8c8d;
+                margin-bottom: 8px;
+                margin-top: 2px;
+            }
+
+            /* Estilo de las barras (sliders) */
+            input[type="range"] {
+                -webkit-appearance: none;
+                width: 100%;
+                height: 10px;
+                border-radius: 5px;
+                background: #d3d3d3;
+                outline: none;
+                opacity: 0.9;
+                transition: opacity 0.2s;
+            }
+            input[type="range"]:hover {
+                opacity: 1;
+            }
+            input[type="range"]::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 25px;
+                height: 25px;
+                border-radius: 50%;
+                background: #3498db;
+                cursor: pointer;
+                border: 2px solid white;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            }
+            input[type="range"]::-moz-range-thumb {
+                width: 25px;
+                height: 25px;
+                border-radius: 50%;
+                background: #3498db;
+                cursor: pointer;
+                border: 2px solid white;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            }
+
+            .score-display {
+                float: right;
+                font-weight: bold;
+                color: #3498db;
+                font-size: 1.2em;
+            }
+
+            button {
+                background: #27ae60;
+                color: white;
+                border: none;
+                padding: 15px;
+                width: 100%;
+                font-size: 16px;
+                border-radius: 8px;
+                cursor: pointer;
+                margin-top: 25px;
+                font-weight: bold;
+                transition: background 0.3s;
+            }
+            button:hover {
+                background: #219150;
+            }
+            button.delete-btn {
+                background: #e74c3c;
+                margin-top: 10px;
+                font-size: 0.9em;
+                padding: 10px;
+            }
+            button.delete-btn:hover {
+                background: #c0392b;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 15px;
+            }
+            th,
+            td {
+                border-bottom: 1px solid #eee;
+                padding: 12px 8px;
+                text-align: left;
+            }
+            th {
+                background-color: #f8f9fa;
+                color: #555;
+                font-weight: 600;
+            }
+            .low-score {
+                color: #e74c3c;
+                font-weight: bold;
+            }
+            .good-score {
+                color: #27ae60;
+                font-weight: bold;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>🐾 Diario HHHHHMM</h1>
+
+        <div class="card">
+            <h3>Nueva Evaluación (0 = Mal, 10 = Bien)</h3>
+
+            <label
+                >Hurt (Dolor)
+                <span id="val-hurt" class="score-display">5</span></label
+            >
+            <div class="desc">
+                ¿El dolor está controlado? ¿Respira bien? (0=Mucho dolor, 10=Sin
+                dolor)
+            </div>
+            <input
+                type="range"
+                id="hurt"
+                min="0"
+                max="10"
+                value="5"
+                oninput="updateVal('hurt', this.value)"
+            />
+
+            <label
+                >Hunger (Hambre)
+                <span id="val-hunger" class="score-display">5</span></label
+            >
+            <div class="desc">
+                ¿Come con ganas? ¿Necesita ayuda? (0=No come, 10=Come normal)
+            </div>
+            <input
+                type="range"
+                id="hunger"
+                min="0"
+                max="10"
+                value="5"
+                oninput="updateVal('hunger', this.value)"
+            />
+
+            <label
+                >Hydration (Hidratación)
+                <span id="val-hydra" class="score-display">5</span></label
+            >
+            <div class="desc">
+                ¿Bebe suficiente? ¿No vomita? (0=Deshidratado, 10=Bien
+                hidratado)
+            </div>
+            <input
+                type="range"
+                id="hydra"
+                min="0"
+                max="10"
+                value="5"
+                oninput="updateVal('hydra', this.value)"
+            />
+
+            <label
+                >Hygiene (Higiene)
+                <span id="val-hygiene" class="score-display">5</span></label
+            >
+            <div class="desc">
+                ¿Se mantiene limpio? ¿Puede hacer sus necesidades?
+                (0=Sucio/Llagas, 10=Limpio)
+            </div>
+            <input
+                type="range"
+                id="hygiene"
+                min="0"
+                max="10"
+                value="5"
+                oninput="updateVal('hygiene', this.value)"
+            />
+
+            <label
+                >Happiness (Felicidad)
+                <span id="val-happy" class="score-display">5</span></label
+            >
+            <div class="desc">
+                ¿Mueve la cola? ¿Disfruta sus juguetes/mimos? (0=Deprimido,
+                10=Alegre)
+            </div>
+            <input
+                type="range"
+                id="happy"
+                min="0"
+                max="10"
+                value="5"
+                oninput="updateVal('happy', this.value)"
+            />
+
+            <label
+                >Mobility (Movilidad)
+                <span id="val-mobility" class="score-display">5</span></label
+            >
+            <div class="desc">
+                ¿Puede levantarse y caminar? (0=Inmóvil, 10=Activo)
+            </div>
+            <input
+                type="range"
+                id="mobility"
+                min="0"
+                max="10"
+                value="5"
+                oninput="updateVal('mobility', this.value)"
+            />
+
+            <label
+                >More Good Days (Días Buenos)
+                <span id="val-days" class="score-display">5</span></label
+            >
+            <div class="desc">
+                ¿Los días buenos superan a los malos? (0=Todo malo, 10=Todo
+                bueno)
+            </div>
+            <input
+                type="range"
+                id="days"
+                min="0"
+                max="10"
+                value="5"
+                oninput="updateVal('days', this.value)"
+            />
+
+            <button onclick="saveEntry()">💾 Guardar Registro</button>
+        </div>
+
+        <div class="card">
+            <h3>Historial</h3>
+            <p style="font-style: italic; font-size: 0.85em; color: #7f8c8d">
+                * Un total superior a 35 es aceptable. Debajo de 35 requiere
+                consulta veterinaria.
+            </p>
+            <table id="historyTable">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Puntuación</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <button class="delete-btn" onclick="clearData()">
+                🗑️ Borrar Historial
+            </button>
+        </div>
+
+        <script>
+            const ids = [
+                "hurt",
+                "hunger",
+                "hydra",
+                "hygiene",
+                "happy",
+                "mobility",
+                "days",
+            ];
+
+            // Función para actualizar el número visualmente
+            function updateVal(id, val) {
+                document.getElementById("val-" + id).innerText = val;
+            }
+
+            // Función que resetea todo a 5 (Visual y Lógico)
+            function resetToDefault() {
+                ids.forEach((id) => {
+                    const slider = document.getElementById(id);
+                    slider.value = 5; // Mueve la barra al centro
+                    updateVal(id, 5); // Pone el número en 5
+                });
+            }
+
+            function loadData() {
+                const data =
+                    JSON.parse(localStorage.getItem("petQoL_History")) || [];
+                const tbody = document.querySelector("#historyTable tbody");
+                tbody.innerHTML = "";
+
+                if (data.length === 0) {
+                    tbody.innerHTML =
+                        '<tr><td colspan="3" style="text-align:center; color:#aaa;">No hay registros aún</td></tr>';
+                    return;
+                }
+
+                data.reverse().forEach((entry) => {
+                    const isLow = entry.total < 35;
+                    const row = `<tr>
+                    <td>${entry.date}</td>
+                    <td style="font-weight:bold; font-size:1.1em;">${entry.total} / 70</td>
+                    <td class="${isLow ? "low-score" : "good-score"}">
+                        ${isLow ? "⚠️ Alerta" : "✅ Estable"}
+                    </td>
+                </tr>`;
+                    tbody.innerHTML += row;
+                });
+            }
+
+            function saveEntry() {
+                let total = 0;
+                ids.forEach(
+                    (id) =>
+                        (total += parseInt(document.getElementById(id).value)),
+                );
+
+                // Formatear fecha bonita (ej: 18/11/2025 10:30)
+                const now = new Date();
+                const dateStr =
+                    now.toLocaleDateString("es-ES") +
+                    " " +
+                    now.toLocaleTimeString("es-ES", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                    });
+
+                const entry = {
+                    date: dateStr,
+                    total: total,
+                };
+
+                const data =
+                    JSON.parse(localStorage.getItem("petQoL_History")) || [];
+                data.push(entry);
+                localStorage.setItem("petQoL_History", JSON.stringify(data));
+
+                loadData();
+                alert(`Registro guardado con éxito.\nPuntuación: ${total}/70`);
+
+                // Opcional: Volver a resetear a 5 después de guardar para la siguiente vez
+                resetToDefault();
+            }
+
+            function clearData() {
+                if (
+                    confirm(
+                        "¿Estás seguro de borrar todo el historial? Esta acción no se puede deshacer.",
+                    )
+                ) {
+                    localStorage.removeItem("petQoL_History");
+                    loadData();
+                }
+            }
+
+            // ESTA ES LA PARTE NUEVA IMPORTANTE:
+            // Se ejecuta cuando la ventana termina de cargar
+            window.onload = function () {
+                resetToDefault(); // Forza a que las barras y números coincidan en 5
+                loadData(); // Carga el historial
+            };
+        </script>
+    </body>
+</html>
