@@ -45,6 +45,12 @@
                 margin-bottom: 8px;
                 margin-top: 2px;
             }
+            .tooltip-label {
+                cursor: help;
+                text-decoration: underline;
+                text-decoration-style: dotted;
+                text-decoration-color: #7f8c8d;
+            }
 
             /* Estilo de las barras (sliders) */
             input[type="range"] {
@@ -147,6 +153,8 @@
             <h3>Nueva Evaluación (0 = Mal, 10 = Bien)</h3>
 
             <label
+                class="tooltip-label"
+                title="0: Dolor severo, constante. 5: Dolor moderado, controlado con medicación. 10: Sin signos de dolor."
                 >Hurt (Dolor)
                 <span id="val-hurt" class="score-display">5</span></label
             >
@@ -164,6 +172,8 @@
             />
 
             <label
+                class="tooltip-label"
+                title="0: No come nada. 5: Come con estímulo o comida especial. 10: Apetito normal."
                 >Hunger (Hambre)
                 <span id="val-hunger" class="score-display">5</span></label
             >
@@ -180,6 +190,8 @@
             />
 
             <label
+                class="tooltip-label"
+                title="0: Signos de deshidratación, vómitos. 5: Bebe si se le ofrece. 10: Bebe y se hidrata bien por sí mismo."
                 >Hydration (Hidratación)
                 <span id="val-hydra" class="score-display">5</span></label
             >
@@ -197,6 +209,8 @@
             />
 
             <label
+                class="tooltip-label"
+                title="0: Incapaz de asearse, sucio. 5: Necesita ayuda para mantenerse limpio. 10: Se asea correctamente."
                 >Hygiene (Higiene)
                 <span id="val-hygiene" class="score-display">5</span></label
             >
@@ -214,6 +228,8 @@
             />
 
             <label
+                class="tooltip-label"
+                title="0: Apático, no interactúa. 5: Muestra algo de interés. 10: Juguetón y receptivo."
                 >Happiness (Felicidad)
                 <span id="val-happy" class="score-display">5</span></label
             >
@@ -231,6 +247,8 @@
             />
 
             <label
+                class="tooltip-label"
+                title="0: No se levanta. 5: Se mueve con dificultad o ayuda. 10: Se mueve con facilidad."
                 >Mobility (Movilidad)
                 <span id="val-mobility" class="score-display">5</span></label
             >
@@ -247,6 +265,8 @@
             />
 
             <label
+                class="tooltip-label"
+                title="2: Tres últimos días malos. 4: Último día malo. 6: Un día bueno. 8: Dos últimos días buenos."
                 >More Good Days (Días Buenos)
                 <span id="val-days" class="score-display">5</span></label
             >
@@ -298,6 +318,16 @@
                 "days",
             ];
 
+            const labels = {
+                hurt: "Dolor",
+                hunger: "Hambre",
+                hydra: "Hidratación",
+                hygiene: "Higiene",
+                happy: "Felicidad",
+                mobility: "Movilidad",
+                days: "Días Buenos",
+            };
+
             // Función para actualizar el número visualmente
             function updateVal(id, val) {
                 document.getElementById("val-" + id).innerText = val;
@@ -326,9 +356,17 @@
 
                 data.reverse().forEach((entry) => {
                     const isLow = entry.total < 35;
+                    // Crear el texto para el tooltip
+                    let tooltipText = "Desglose de la puntuación:\\n";
+                    if (entry.scores) {
+                        for (const id in entry.scores) {
+                            tooltipText += `${labels[id]}: ${entry.scores[id]}\\n`;
+                        }
+                    }
+
                     const row = `<tr>
                     <td>${entry.date}</td>
-                    <td style="font-weight:bold; font-size:1.1em;">${entry.total} / 70</td>
+                    <td title="${tooltipText}" style="font-weight:bold; font-size:1.1em; cursor: help;">${entry.total} / 70</td>
                     <td class="${isLow ? "low-score" : "good-score"}">
                         ${isLow ? "⚠️ Alerta" : "✅ Estable"}
                     </td>
@@ -339,10 +377,12 @@
 
             function saveEntry() {
                 let total = 0;
-                ids.forEach(
-                    (id) =>
-                        (total += parseInt(document.getElementById(id).value)),
-                );
+                const scores = {};
+                ids.forEach((id) => {
+                    const value = parseInt(document.getElementById(id).value);
+                    scores[id] = value;
+                    total += value;
+                });
 
                 // Formatear fecha bonita (ej: 18/11/2025 10:30)
                 const now = new Date();
@@ -357,6 +397,7 @@
                 const entry = {
                     date: dateStr,
                     total: total,
+                    scores: scores,
                 };
 
                 const data =
