@@ -45,11 +45,19 @@
                 margin-bottom: 8px;
                 margin-top: 2px;
             }
-            .tooltip-label {
-                cursor: help;
-                text-decoration: underline;
-                text-decoration-style: dotted;
-                text-decoration-color: #7f8c8d;
+
+            .help-icon {
+                display: inline-block;
+                width: 20px;
+                height: 20px;
+                background-color: #3498db;
+                color: white;
+                border-radius: 50%;
+                text-align: center;
+                font-weight: bold;
+                cursor: pointer;
+                margin-left: 10px;
+                line-height: 20px;
             }
 
             /* Estilo de las barras (sliders) */
@@ -144,18 +152,54 @@
                 color: #27ae60;
                 font-weight: bold;
             }
+
+            /* Estilos del Modal */
+            .modal {
+                display: none;
+                position: fixed;
+                z-index: 1;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                overflow: auto;
+                background-color: rgba(0, 0, 0, 0.5);
+            }
+            .modal-content {
+                background-color: #fefefe;
+                margin: 15% auto;
+                padding: 20px;
+                border: 1px solid #888;
+                width: 80%;
+                max-width: 500px;
+                border-radius: 10px;
+            }
+            .close-btn {
+                color: #aaa;
+                float: right;
+                font-size: 28px;
+                font-weight: bold;
+                cursor: pointer;
+            }
         </style>
     </head>
     <body>
         <h1>🐾 Diario HHHHHMM</h1>
 
+        <div id="helpModal" class="modal">
+            <div class="modal-content">
+                <span class="close-btn">&times;</span>
+                <h3 id="modalTitle"></h3>
+                <p id="modalText"></p>
+            </div>
+        </div>
+
         <div class="card">
             <h3>Nueva Evaluación (0 = Mal, 10 = Bien)</h3>
 
             <label
-                class="tooltip-label"
-                title="0: Dolor severo, constante. 5: Dolor moderado, controlado con medicación. 10: Sin signos de dolor."
                 >Hurt (Dolor)
+                <span class="help-icon" data-id="hurt">?</span>
                 <span id="val-hurt" class="score-display">5</span></label
             >
             <div class="desc">
@@ -172,9 +216,8 @@
             />
 
             <label
-                class="tooltip-label"
-                title="0: No come nada. 5: Come con estímulo o comida especial. 10: Apetito normal."
                 >Hunger (Hambre)
+                <span class="help-icon" data-id="hunger">?</span>
                 <span id="val-hunger" class="score-display">5</span></label
             >
             <div class="desc">
@@ -190,9 +233,8 @@
             />
 
             <label
-                class="tooltip-label"
-                title="0: Signos de deshidratación, vómitos. 5: Bebe si se le ofrece. 10: Bebe y se hidrata bien por sí mismo."
                 >Hydration (Hidratación)
+                <span class="help-icon" data-id="hydra">?</span>
                 <span id="val-hydra" class="score-display">5</span></label
             >
             <div class="desc">
@@ -209,9 +251,8 @@
             />
 
             <label
-                class="tooltip-label"
-                title="0: Incapaz de asearse, sucio. 5: Necesita ayuda para mantenerse limpio. 10: Se asea correctamente."
                 >Hygiene (Higiene)
+                <span class="help-icon" data-id="hygiene">?</span>
                 <span id="val-hygiene" class="score-display">5</span></label
             >
             <div class="desc">
@@ -228,9 +269,8 @@
             />
 
             <label
-                class="tooltip-label"
-                title="0: Apático, no interactúa. 5: Muestra algo de interés. 10: Juguetón y receptivo."
                 >Happiness (Felicidad)
+                <span class="help-icon" data-id="happy">?</span>
                 <span id="val-happy" class="score-display">5</span></label
             >
             <div class="desc">
@@ -247,9 +287,8 @@
             />
 
             <label
-                class="tooltip-label"
-                title="0: No se levanta. 5: Se mueve con dificultad o ayuda. 10: Se mueve con facilidad."
                 >Mobility (Movilidad)
+                <span class="help-icon" data-id="mobility">?</span>
                 <span id="val-mobility" class="score-display">5</span></label
             >
             <div class="desc">
@@ -265,9 +304,8 @@
             />
 
             <label
-                class="tooltip-label"
-                title="2: Tres últimos días malos. 4: Último día malo. 6: Un día bueno. 8: Dos últimos días buenos."
                 >More Good Days (Días Buenos)
+                <span class="help-icon" data-id="days">?</span>
                 <span id="val-days" class="score-display">5</span></label
             >
             <div class="desc">
@@ -328,6 +366,16 @@
                 days: "Días Buenos",
             };
 
+            const helpTexts = {
+                hurt: "0: Dolor severo, constante. 5: Dolor moderado, controlado con medicación. 10: Sin signos de dolor.",
+                hunger: "0: No come nada. 5: Come con estímulo o comida especial. 10: Apetito normal.",
+                hydra: "0: Signos de deshidratación, vómitos. 5: Bebe si se le ofrece. 10: Bebe y se hidrata bien por sí mismo.",
+                hygiene: "0: Incapaz de asearse, sucio. 5: Necesita ayuda para mantenerse limpio. 10: Se asea correctamente.",
+                happy: "0: Apático, no interactúa. 5: Muestra algo de interés. 10: Juguetón y receptivo.",
+                mobility: "0: No se levanta. 5: Se mueve con dificultad o ayuda. 10: Se mueve con facilidad.",
+                days: "2: Tres últimos días malos. 4: Último día malo. 6: Un día bueno. 8: Dos últimos días buenos.",
+            };
+
             // Función para actualizar el número visualmente
             function updateVal(id, val) {
                 document.getElementById("val-" + id).innerText = val;
@@ -357,10 +405,10 @@
                 data.reverse().forEach((entry) => {
                     const isLow = entry.total < 35;
                     // Crear el texto para el tooltip
-                    let tooltipText = "Desglose de la puntuación:\\n";
+                    let tooltipText = "Desglose de la puntuación:\n";
                     if (entry.scores) {
                         for (const id in entry.scores) {
-                            tooltipText += `${labels[id]}: ${entry.scores[id]}\\n`;
+                            tooltipText += `${labels[id]}: ${entry.scores[id]}\n`;
                         }
                     }
 
@@ -428,6 +476,28 @@
             window.onload = function () {
                 resetToDefault(); // Forza a que las barras y números coincidan en 5
                 loadData(); // Carga el historial
+
+                // Configurar el modal
+                const modal = document.getElementById("helpModal");
+                const modalTitle = document.getElementById("modalTitle");
+                const modalText = document.getElementById("modalText");
+                const closeBtn = document.querySelector(".close-btn");
+                closeBtn.onclick = () => (modal.style.display = "none");
+                window.onclick = (event) => {
+                    if (event.target == modal) {
+                        modal.style.display = "none";
+                    }
+                };
+
+                // Asignar eventos a los iconos de ayuda
+                document.querySelectorAll(".help-icon").forEach((icon) => {
+                    icon.onclick = function () {
+                        const id = this.dataset.id;
+                        modalTitle.innerText = labels[id];
+                        modalText.innerText = helpTexts[id];
+                        modal.style.display = "block";
+                    };
+                });
             };
         </script>
     </body>
