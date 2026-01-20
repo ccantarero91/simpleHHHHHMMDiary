@@ -95,6 +95,16 @@
                 box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
             }
 
+            textarea {
+                width: 100%;
+                padding: 10px;
+                border-radius: 5px;
+                border: 1px solid #ccc;
+                font-family: inherit;
+                font-size: 1em;
+                margin-top: 10px;
+            }
+
             .score-display {
                 float: right;
                 font-weight: bold;
@@ -321,6 +331,13 @@
                 oninput="updateVal('days', this.value)"
             />
 
+            <label for="observations">Observaciones</label>
+            <textarea
+                id="observations"
+                rows="3"
+                placeholder="Añade aquí cualquier detalle relevante..."
+            ></textarea>
+
             <button onclick="saveEntry()">💾 Guardar Registro</button>
         </div>
 
@@ -388,6 +405,7 @@
                     slider.value = 5; // Mueve la barra al centro
                     updateVal(id, 5); // Pone el número en 5
                 });
+                document.getElementById("observations").value = "";
             }
 
             function loadData() {
@@ -411,6 +429,9 @@
                             tooltipText += `${labels[id]}: ${entry.scores[id]}\n`;
                         }
                     }
+                    if (entry.observations) {
+                        tooltipText += `\nObservaciones:\n${entry.observations}`;
+                    }
 
                     const row = `<tr>
                     <td>${entry.date}</td>
@@ -432,6 +453,9 @@
                     total += value;
                 });
 
+                const observations =
+                    document.getElementById("observations").value;
+
                 // Formatear fecha bonita (ej: 18/11/2025 10:30)
                 const now = new Date();
                 const dateStr =
@@ -446,6 +470,7 @@
                     date: dateStr,
                     total: total,
                     scores: scores,
+                    observations: observations,
                 };
 
                 const data =
