@@ -52,12 +52,19 @@
                 height: 20px;
                 background-color: #3498db;
                 color: white;
+                border: none;
+                padding: 0;
                 border-radius: 50%;
                 text-align: center;
                 font-weight: bold;
                 cursor: pointer;
                 margin-left: 10px;
+                margin-top: 0;
                 line-height: 20px;
+                font-family: inherit;
+            }
+            .help-icon:hover {
+                background-color: #2980b9;
             }
 
             /* Estilo de las barras (sliders) */
@@ -128,11 +135,16 @@
             button:hover {
                 background: #219150;
             }
+            button:focus-visible {
+                outline: 3px solid #3498db;
+                outline-offset: 2px;
+            }
             button.delete-btn {
                 background: #e74c3c;
                 margin-top: 10px;
                 font-size: 0.9em;
                 padding: 10px;
+                width: 100%;
             }
             button.delete-btn:hover {
                 background: #c0392b;
@@ -190,15 +202,31 @@
                 font-size: 28px;
                 font-weight: bold;
                 cursor: pointer;
+                background: none;
+                border: none;
+                padding: 0;
+                margin-top: 0;
+                width: auto;
+                line-height: 1;
+            }
+            .close-btn:hover {
+                color: #333;
+                background: none;
             }
         </style>
     </head>
     <body>
         <h1>🐾 Diario HHHHHMM</h1>
 
-        <div id="helpModal" class="modal">
+        <div
+            id="helpModal"
+            class="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modalTitle"
+        >
             <div class="modal-content">
-                <span class="close-btn">&times;</span>
+                <button type="button" class="close-btn" aria-label="Cerrar">&times;</button>
                 <h3 id="modalTitle"></h3>
                 <p id="modalText"></p>
             </div>
@@ -207,11 +235,10 @@
         <div class="card">
             <h3>Nueva Evaluación (0 = Mal, 10 = Bien)</h3>
 
-            <label
+            <label for="hurt"
                 >Hurt (Dolor)
-                <span class="help-icon" data-id="hurt">?</span>
-                <span id="val-hurt" class="score-display">5</span></label
-            >
+                <button type="button" class="help-icon" data-id="hurt" aria-label="Ayuda sobre Dolor">?</button>
+                <span id="val-hurt" class="score-display">5</span></label>
             <div class="desc">
                 ¿El dolor está controlado? ¿Respira bien? (0=Mucho dolor, 10=Sin
                 dolor)
@@ -225,11 +252,10 @@
                 oninput="updateVal('hurt', this.value)"
             />
 
-            <label
+            <label for="hunger"
                 >Hunger (Hambre)
-                <span class="help-icon" data-id="hunger">?</span>
-                <span id="val-hunger" class="score-display">5</span></label
-            >
+                <button type="button" class="help-icon" data-id="hunger" aria-label="Ayuda sobre Hambre">?</button>
+                <span id="val-hunger" class="score-display">5</span></label>
             <div class="desc">
                 ¿Come con ganas? ¿Necesita ayuda? (0=No come, 10=Come normal)
             </div>
@@ -242,11 +268,10 @@
                 oninput="updateVal('hunger', this.value)"
             />
 
-            <label
+            <label for="hydra"
                 >Hydration (Hidratación)
-                <span class="help-icon" data-id="hydra">?</span>
-                <span id="val-hydra" class="score-display">5</span></label
-            >
+                <button type="button" class="help-icon" data-id="hydra" aria-label="Ayuda sobre Hidratación">?</button>
+                <span id="val-hydra" class="score-display">5</span></label>
             <div class="desc">
                 ¿Bebe suficiente? ¿No vomita? (0=Deshidratado, 10=Bien
                 hidratado)
@@ -260,11 +285,10 @@
                 oninput="updateVal('hydra', this.value)"
             />
 
-            <label
+            <label for="hygiene"
                 >Hygiene (Higiene)
-                <span class="help-icon" data-id="hygiene">?</span>
-                <span id="val-hygiene" class="score-display">5</span></label
-            >
+                <button type="button" class="help-icon" data-id="hygiene" aria-label="Ayuda sobre Higiene">?</button>
+                <span id="val-hygiene" class="score-display">5</span></label>
             <div class="desc">
                 ¿Se mantiene limpio? ¿Puede hacer sus necesidades?
                 (0=Sucio/Llagas, 10=Limpio)
@@ -278,11 +302,10 @@
                 oninput="updateVal('hygiene', this.value)"
             />
 
-            <label
+            <label for="happy"
                 >Happiness (Felicidad)
-                <span class="help-icon" data-id="happy">?</span>
-                <span id="val-happy" class="score-display">5</span></label
-            >
+                <button type="button" class="help-icon" data-id="happy" aria-label="Ayuda sobre Felicidad">?</button>
+                <span id="val-happy" class="score-display">5</span></label>
             <div class="desc">
                 ¿Mueve la cola? ¿Disfruta sus juguetes/mimos? (0=Deprimido,
                 10=Alegre)
@@ -296,11 +319,10 @@
                 oninput="updateVal('happy', this.value)"
             />
 
-            <label
+            <label for="mobility"
                 >Mobility (Movilidad)
-                <span class="help-icon" data-id="mobility">?</span>
-                <span id="val-mobility" class="score-display">5</span></label
-            >
+                <button type="button" class="help-icon" data-id="mobility" aria-label="Ayuda sobre Movilidad">?</button>
+                <span id="val-mobility" class="score-display">5</span></label>
             <div class="desc">
                 ¿Puede levantarse y caminar? (0=Inmóvil, 10=Activo)
             </div>
@@ -313,11 +335,10 @@
                 oninput="updateVal('mobility', this.value)"
             />
 
-            <label
+            <label for="days"
                 >More Good Days (Días Buenos)
-                <span class="help-icon" data-id="days">?</span>
-                <span id="val-days" class="score-display">5</span></label
-            >
+                <button type="button" class="help-icon" data-id="days" aria-label="Ayuda sobre Días Buenos">?</button>
+                <span id="val-days" class="score-display">5</span></label>
             <div class="desc">
                 ¿Los días buenos superan a los malos? (0=Todo malo, 10=Todo
                 bueno)
