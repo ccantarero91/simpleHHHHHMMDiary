@@ -213,6 +213,21 @@
                 color: #333;
                 background: none;
             }
+            .detail-btn {
+                background: none;
+                border: none;
+                padding: 0;
+                width: auto;
+                margin-top: 0;
+                font-size: 1.2em;
+                cursor: pointer;
+                transition: transform 0.2s, opacity 0.2s;
+            }
+            .detail-btn:hover {
+                transform: scale(1.2);
+                opacity: 0.8;
+                background: none;
+            }
             #modalText {
                 white-space: pre-wrap;
                 line-height: 1.6;
@@ -493,7 +508,7 @@
                         ${isLow ? "⚠️ Alerta" : "✅ Estable"}
                     </td>
                     <td style="text-align:center;">
-                        <span style="cursor:pointer; font-size:1.2em;" onclick="showDetail('${entryId}')">📝</span>
+                        <button type="button" class="detail-btn" onclick="showDetail('${entryId}')" aria-label="Ver detalle del registro" title="Ver detalle">📓</button>
                     </td>
                 </tr>`;
                     tbody.innerHTML += row;
