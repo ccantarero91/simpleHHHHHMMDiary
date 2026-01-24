@@ -52,12 +52,19 @@
                 height: 20px;
                 background-color: #3498db;
                 color: white;
+                border: none;
+                padding: 0;
                 border-radius: 50%;
                 text-align: center;
                 font-weight: bold;
                 cursor: pointer;
                 margin-left: 10px;
+                margin-top: 0;
                 line-height: 20px;
+                font-family: inherit;
+            }
+            .help-icon:hover {
+                background-color: #2980b9;
             }
 
             /* Estilo de las barras (sliders) */
@@ -128,11 +135,16 @@
             button:hover {
                 background: #219150;
             }
+            button:focus-visible {
+                outline: 3px solid #3498db;
+                outline-offset: 2px;
+            }
             button.delete-btn {
                 background: #e74c3c;
                 margin-top: 10px;
                 font-size: 0.9em;
                 padding: 10px;
+                width: 100%;
             }
             button.delete-btn:hover {
                 background: #c0392b;
@@ -190,32 +202,55 @@
                 font-size: 28px;
                 font-weight: bold;
                 cursor: pointer;
+                background: none;
+                border: none;
+                padding: 0;
+                margin-top: 0;
+                width: auto;
+                line-height: 1;
+            }
+            .close-btn:hover {
+                color: #333;
+                background: none;
+            }
+            #modalText {
+                white-space: pre-wrap;
+                line-height: 1.6;
             }
         </style>
     </head>
     <body>
         <h1>🐾 Diario HHHHHMM</h1>
 
-        <div id="helpModal" class="modal">
+        <div class="card">
+            <h3>¿Qué es la escala HHHHHMM?</h3>
+            <p>
+                La escala <strong>HHHHHMM</strong> (Hurt, Hunger, Hydration, Hygiene, Happiness, Mobility, More Good Days) es una herramienta clínica diseñada para evaluar la calidad de vida de mascotas en cuidados paliativos o de edad avanzada. Desarrollada por la <a href="https://www.merckvetmanual.com/es-us/multimedia/table/la-escala-hhhhhmm" target="_blank">Dra. Alice Villalobos</a>, ayuda a los cuidadores a medir objetivamente el bienestar de su perro en siete áreas críticas.
+            </p>
+            <p>
+                El uso de este <strong>diario HHHHHHMMD</strong> (como a veces se denomina al seguimiento diario de estos parámetros) permite detectar cambios sutiles en la salud, ajustar tratamientos de dolor y, lo más importante, ayudar a decidir cuándo el bienestar del animal ya no es sostenible. Una puntuación superior a 35 se considera una calidad de vida aceptable. Este registro es fundamental para una comunicación precisa con su veterinario durante la etapa final de la vida de su mascota.
+            </p>
+        </div>
+
+        <div
+            id="helpModal"
+            class="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modalTitle"
+        >
             <div class="modal-content">
-                <span class="close-btn">&times;</span>
+                <button type="button" class="close-btn" aria-label="Cerrar">&times;</button>
                 <h3 id="modalTitle"></h3>
                 <p id="modalText"></p>
             </div>
         </div>
 
         <div class="card">
-            <h3>Nueva Evaluación (0 = Mal, 10 = Bien)</h3>
-
-            <label
+            <label for="hurt"
                 >Hurt (Dolor)
-                <span class="help-icon" data-id="hurt">?</span>
-                <span id="val-hurt" class="score-display">5</span></label
-            >
-            <div class="desc">
-                ¿El dolor está controlado? ¿Respira bien? (0=Mucho dolor, 10=Sin
-                dolor)
-            </div>
+                <button type="button" class="help-icon" data-id="hurt" aria-label="Ayuda sobre Dolor">?</button>
+                <span id="val-hurt" class="score-display">5</span></label>
             <input
                 type="range"
                 id="hurt"
@@ -225,14 +260,10 @@
                 oninput="updateVal('hurt', this.value)"
             />
 
-            <label
+            <label for="hunger"
                 >Hunger (Hambre)
-                <span class="help-icon" data-id="hunger">?</span>
-                <span id="val-hunger" class="score-display">5</span></label
-            >
-            <div class="desc">
-                ¿Come con ganas? ¿Necesita ayuda? (0=No come, 10=Come normal)
-            </div>
+                <button type="button" class="help-icon" data-id="hunger" aria-label="Ayuda sobre Hambre">?</button>
+                <span id="val-hunger" class="score-display">5</span></label>
             <input
                 type="range"
                 id="hunger"
@@ -242,15 +273,10 @@
                 oninput="updateVal('hunger', this.value)"
             />
 
-            <label
+            <label for="hydra"
                 >Hydration (Hidratación)
-                <span class="help-icon" data-id="hydra">?</span>
-                <span id="val-hydra" class="score-display">5</span></label
-            >
-            <div class="desc">
-                ¿Bebe suficiente? ¿No vomita? (0=Deshidratado, 10=Bien
-                hidratado)
-            </div>
+                <button type="button" class="help-icon" data-id="hydra" aria-label="Ayuda sobre Hidratación">?</button>
+                <span id="val-hydra" class="score-display">5</span></label>
             <input
                 type="range"
                 id="hydra"
@@ -260,15 +286,10 @@
                 oninput="updateVal('hydra', this.value)"
             />
 
-            <label
+            <label for="hygiene"
                 >Hygiene (Higiene)
-                <span class="help-icon" data-id="hygiene">?</span>
-                <span id="val-hygiene" class="score-display">5</span></label
-            >
-            <div class="desc">
-                ¿Se mantiene limpio? ¿Puede hacer sus necesidades?
-                (0=Sucio/Llagas, 10=Limpio)
-            </div>
+                <button type="button" class="help-icon" data-id="hygiene" aria-label="Ayuda sobre Higiene">?</button>
+                <span id="val-hygiene" class="score-display">5</span></label>
             <input
                 type="range"
                 id="hygiene"
@@ -278,15 +299,10 @@
                 oninput="updateVal('hygiene', this.value)"
             />
 
-            <label
+            <label for="happy"
                 >Happiness (Felicidad)
-                <span class="help-icon" data-id="happy">?</span>
-                <span id="val-happy" class="score-display">5</span></label
-            >
-            <div class="desc">
-                ¿Mueve la cola? ¿Disfruta sus juguetes/mimos? (0=Deprimido,
-                10=Alegre)
-            </div>
+                <button type="button" class="help-icon" data-id="happy" aria-label="Ayuda sobre Felicidad">?</button>
+                <span id="val-happy" class="score-display">5</span></label>
             <input
                 type="range"
                 id="happy"
@@ -296,14 +312,10 @@
                 oninput="updateVal('happy', this.value)"
             />
 
-            <label
+            <label for="mobility"
                 >Mobility (Movilidad)
-                <span class="help-icon" data-id="mobility">?</span>
-                <span id="val-mobility" class="score-display">5</span></label
-            >
-            <div class="desc">
-                ¿Puede levantarse y caminar? (0=Inmóvil, 10=Activo)
-            </div>
+                <button type="button" class="help-icon" data-id="mobility" aria-label="Ayuda sobre Movilidad">?</button>
+                <span id="val-mobility" class="score-display">5</span></label>
             <input
                 type="range"
                 id="mobility"
@@ -313,15 +325,10 @@
                 oninput="updateVal('mobility', this.value)"
             />
 
-            <label
+            <label for="days"
                 >More Good Days (Días Buenos)
-                <span class="help-icon" data-id="days">?</span>
-                <span id="val-days" class="score-display">5</span></label
-            >
-            <div class="desc">
-                ¿Los días buenos superan a los malos? (0=Todo malo, 10=Todo
-                bueno)
-            </div>
+                <button type="button" class="help-icon" data-id="days" aria-label="Ayuda sobre Días Buenos">?</button>
+                <span id="val-days" class="score-display">5</span></label>
             <input
                 type="range"
                 id="days"
@@ -353,6 +360,7 @@
                         <th>Fecha</th>
                         <th>Puntuación</th>
                         <th>Estado</th>
+                        <th>Detalle</th>
                     </tr>
                 </thead>
                 <tbody></tbody>
@@ -384,13 +392,13 @@
             };
 
             const helpTexts = {
-                hurt: "0: Dolor severo, constante. 5: Dolor moderado, controlado con medicación. 10: Sin signos de dolor.",
-                hunger: "0: No come nada. 5: Come con estímulo o comida especial. 10: Apetito normal.",
-                hydra: "0: Signos de deshidratación, vómitos. 5: Bebe si se le ofrece. 10: Bebe y se hidrata bien por sí mismo.",
-                hygiene: "0: Incapaz de asearse, sucio. 5: Necesita ayuda para mantenerse limpio. 10: Se asea correctamente.",
-                happy: "0: Apático, no interactúa. 5: Muestra algo de interés. 10: Juguetón y receptivo.",
-                mobility: "0: No se levanta. 5: Se mueve con dificultad o ayuda. 10: Se mueve con facilidad.",
-                days: "2: Tres últimos días malos. 4: Último día malo. 6: Un día bueno. 8: Dos últimos días buenos.",
+                hurt: "¿El dolor está controlado? ¿Respira bien?\n\n0: Dolor severo, constante.\n5: Dolor moderado, controlado con medicación.\n10: Sin signos de dolor.",
+                hunger: "¿Come con ganas? ¿Necesita ayuda?\n\n0: No come nada.\n5: Come con estímulo o comida especial.\n10: Apetito normal.",
+                hydra: "¿Bebe suficiente? ¿No vomita?\n\n0: Signos de deshidratación, vómitos.\n5: Bebe si se le ofrece.\n10: Bebe y se hidrata bien por sí mismo.",
+                hygiene: "¿Se mantiene limpio? ¿Puede hacer sus necesidades?\n\n0: Incapaz de asearse, sucio.\n5: Necesita ayuda para mantenerse limpio.\n10: Se asea correctamente.",
+                happy: "¿Mueve la cola? ¿Disfruta sus juguetes o mimos?\n\n0: Apático, no interactúa.\n5: Muestra algo de interés.\n10: Juguetón y receptivo.",
+                mobility: "¿Puede levantarse y caminar?\n\n0: No se levanta.\n5: Se mueve con dificultad o ayuda.\n10: Se mueve con facilidad.",
+                days: "¿Los días buenos superan a los malos?\n\n0: Todo malo.\n2: Tres últimos días malos.\n4: Último día malo.\n6: Un día bueno.\n8: Dos últimos días buenos.\n10: Todo bueno.",
             };
 
             // Función para actualizar el número visualmente
@@ -416,32 +424,55 @@
 
                 if (data.length === 0) {
                     tbody.innerHTML =
-                        '<tr><td colspan="3" style="text-align:center; color:#aaa;">No hay registros aún</td></tr>';
+                        '<tr><td colspan="4" style="text-align:center; color:#aaa;">No hay registros aún</td></tr>';
                     return;
                 }
 
-                data.reverse().forEach((entry) => {
+                const reversedData = [...data].reverse();
+                reversedData.forEach((entry, index) => {
+                    const originalIndex = data.length - 1 - index;
                     const isLow = entry.total < 35;
-                    // Crear el texto para el tooltip
-                    let tooltipText = "Desglose de la puntuación:\n";
-                    if (entry.scores) {
-                        for (const id in entry.scores) {
-                            tooltipText += `${labels[id]}: ${entry.scores[id]}\n`;
-                        }
-                    }
-                    if (entry.observations) {
-                        tooltipText += `\nObservaciones:\n${entry.observations}`;
-                    }
 
                     const row = `<tr>
                     <td>${entry.date}</td>
-                    <td title="${tooltipText}" style="font-weight:bold; font-size:1.1em; cursor: help;">${entry.total} / 70</td>
+                    <td style="font-weight:bold; font-size:1.1em;">${entry.total} / 70</td>
                     <td class="${isLow ? "low-score" : "good-score"}">
                         ${isLow ? "⚠️ Alerta" : "✅ Estable"}
+                    </td>
+                    <td style="text-align:center;">
+                        <span style="cursor:pointer; font-size:1.2em;" onclick="showDetail(${originalIndex})">📝</span>
                     </td>
                 </tr>`;
                     tbody.innerHTML += row;
                 });
+            }
+
+            function showDetail(index) {
+                const data =
+                    JSON.parse(localStorage.getItem("petQoL_History")) || [];
+                const entry = data[index];
+                if (!entry) return;
+
+                const modal = document.getElementById("helpModal");
+                const modalTitle = document.getElementById("modalTitle");
+                const modalText = document.getElementById("modalText");
+
+                modalTitle.innerText = `Detalle del Registro - ${entry.date}`;
+
+                let details = `Puntuación Total: ${entry.total} / 70\n\n`;
+                details += "DESGLOSE:\n";
+                for (const id in entry.scores) {
+                    details += `- ${labels[id]}: ${entry.scores[id]}\n`;
+                }
+
+                if (entry.observations) {
+                    details += `\nOBSERVACIONES:\n${entry.observations}`;
+                } else {
+                    details += `\nSIN OBSERVACIONES.`;
+                }
+
+                modalText.innerText = details;
+                modal.style.display = "block";
             }
 
             function saveEntry() {
