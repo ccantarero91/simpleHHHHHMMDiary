@@ -222,6 +222,21 @@
     <body>
         <h1>🐾 Diario HHHHHMM</h1>
 
+        <!-- Sección de Autenticación -->
+        <div id="authSection" class="card" style="text-align: center;">
+            <div id="userLoggedOut">
+                <p>Inicia sesión para guardar tu historial en la nube y acceder desde cualquier dispositivo.</p>
+                <button type="button" id="loginBtn" aria-label="Iniciar sesión con Google" style="background: #4285F4; width: auto; display: inline-flex; align-items: center; padding: 10px 20px; margin-top: 10px;">
+                    <svg style="margin-right: 10px;" width="18" height="18" viewBox="0 0 18 18"><path d="M17.64 9.2c0-.63-.06-1.25-.16-1.84H9v3.49h4.84a4.14 4.14 0 0 1-1.8 2.71v2.26h2.91c1.71-1.58 2.69-3.9 2.69-6.62z" fill="#4285F4"/><path d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.91-2.26c-.8.54-1.81.87-3.05.87-2.34 0-4.33-1.58-5.04-3.71H.95v2.33C2.43 15.89 5.5 18 9 18z" fill="#34A853"/><path d="M3.96 10.72A4.96 4.96 0 0 1 3.96 7.28V4.95H.95a8.99 8.99 0 0 0 0 8.1l3.01-2.33z" fill="#FBBC05"/><path d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.47.89 11.43 0 9 0 5.5 0 2.43 2.11.95 5.11l3.01 2.33c.71-2.13 2.7-3.71 5.04-3.71z" fill="#EA4335"/></svg>
+                    Iniciar sesión con Google
+                </button>
+            </div>
+            <div id="userLoggedIn" style="display: none;">
+                <p>Sesión iniciada como: <span id="userEmail" style="font-weight: bold;"></span></p>
+                <button type="button" id="logoutBtn" class="delete-btn" aria-label="Cerrar sesión" style="width: auto; margin-top: 10px; padding: 8px 15px;">Cerrar sesión</button>
+            </div>
+        </div>
+
         <div class="card">
             <h3>¿Qué es la escala HHHHHMM?</h3>
             <p>
@@ -370,7 +385,20 @@
             </button>
         </div>
 
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
         <script>
+            // Configuración de Supabase (Placeholder)
+            // El usuario deberá reemplazar estos valores con los de su proyecto
+            const SUPABASE_URL = 'https://zhbiwuuhzysgocobrqkb.supabase.co' //'TU_SUPABASE_URL';
+            const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoYml3dXVoenlzZ29jb2JycWtiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkyNTExMjksImV4cCI6MjA4NDgyNzEyOX0.nVcvRQNPJpXuDEiBTs7pgNPI115ksu0H5iZSmeugTEY'//'TU_SUPABASE_ANON_KEY';
+
+            let supabase = null;
+            let currentUser = null;
+
+            if (SUPABASE_URL !== 'TU_SUPABASE_URL') {
+                supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            }
+
             const ids = [
                 "hurt",
                 "hunger",
@@ -416,9 +444,26 @@
                 document.getElementById("observations").value = "";
             }
 
-            function loadData() {
-                const data =
-                    JSON.parse(localStorage.getItem("petQoL_History")) || [];
+            async function loadData() {
+                let data = [];
+
+                if (currentUser && supabase) {
+                    const { data: dbData, error } = await supabase
+                        .from('history')
+                        .select('*')
+                        .order('created_at', { ascending: true });
+
+                    if (error) {
+                        console.error("Error cargando de Supabase:", error);
+                        // Fallback a localStorage si hay error? O mejor avisar
+                        data = JSON.parse(localStorage.getItem("petQoL_History")) || [];
+                    } else {
+                        data = dbData;
+                    }
+                } else {
+                    data = JSON.parse(localStorage.getItem("petQoL_History")) || [];
+                }
+
                 const tbody = document.querySelector("#historyTable tbody");
                 tbody.innerHTML = "";
 
@@ -430,7 +475,8 @@
 
                 const reversedData = [...data].reverse();
                 reversedData.forEach((entry, index) => {
-                    const originalIndex = data.length - 1 - index;
+                    // Si viene de Supabase usamos su id, si no el índice
+                    const entryId = entry.id || (data.length - 1 - index);
                     const isLow = entry.total < 35;
 
                     const row = `<tr>
@@ -440,17 +486,27 @@
                         ${isLow ? "⚠️ Alerta" : "✅ Estable"}
                     </td>
                     <td style="text-align:center;">
-                        <span style="cursor:pointer; font-size:1.2em;" onclick="showDetail(${originalIndex})">📝</span>
+                        <span style="cursor:pointer; font-size:1.2em;" onclick="showDetail('${entryId}')">📝</span>
                     </td>
                 </tr>`;
                     tbody.innerHTML += row;
                 });
             }
 
-            function showDetail(index) {
-                const data =
-                    JSON.parse(localStorage.getItem("petQoL_History")) || [];
-                const entry = data[index];
+            async function showDetail(id) {
+                let entry;
+                if (currentUser && supabase && typeof id === 'string' && id.length > 10) {
+                    const { data, error } = await supabase
+                        .from('history')
+                        .select('*')
+                        .eq('id', id)
+                        .single();
+                    if (error) return;
+                    entry = data;
+                } else {
+                    const data = JSON.parse(localStorage.getItem("petQoL_History")) || [];
+                    entry = data[id];
+                }
                 if (!entry) return;
 
                 const modal = document.getElementById("helpModal");
@@ -475,7 +531,7 @@
                 modal.style.display = "block";
             }
 
-            function saveEntry() {
+            async function saveEntry() {
                 let total = 0;
                 const scores = {};
                 ids.forEach((id) => {
@@ -504,32 +560,118 @@
                     observations: observations,
                 };
 
-                const data =
-                    JSON.parse(localStorage.getItem("petQoL_History")) || [];
-                data.push(entry);
-                localStorage.setItem("petQoL_History", JSON.stringify(data));
+                if (currentUser && supabase) {
+                    const { error } = await supabase
+                        .from('history')
+                        .insert([{ ...entry, user_id: currentUser.id }]);
 
-                loadData();
+                    if (error) {
+                        alert("Error al guardar en la nube: " + error.message);
+                        return;
+                    }
+                } else {
+                    const data = JSON.parse(localStorage.getItem("petQoL_History")) || [];
+                    data.push(entry);
+                    localStorage.setItem("petQoL_History", JSON.stringify(data));
+                }
+
+                await loadData();
                 alert(`Registro guardado con éxito.\nPuntuación: ${total}/70`);
 
                 // Opcional: Volver a resetear a 5 después de guardar para la siguiente vez
                 resetToDefault();
             }
 
-            function clearData() {
+            async function clearData() {
                 if (
                     confirm(
                         "¿Estás seguro de borrar todo el historial? Esta acción no se puede deshacer.",
                     )
                 ) {
-                    localStorage.removeItem("petQoL_History");
-                    loadData();
+                    if (currentUser && supabase) {
+                        const { error } = await supabase
+                            .from('history')
+                            .delete()
+                            .eq('user_id', currentUser.id);
+                        if (error) alert("Error al borrar datos: " + error.message);
+                    } else {
+                        localStorage.removeItem("petQoL_History");
+                    }
+                    await loadData();
+                }
+            }
+
+            async function loginWithGoogle() {
+                if (!supabase) {
+                    alert("Por favor, configura las credenciales de Supabase en el código.");
+                    return;
+                }
+                const { error } = await supabase.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: {
+                        redirectTo: window.location.origin + window.location.pathname
+                    }
+                });
+                if (error) alert("Error al iniciar sesión: " + error.message);
+            }
+
+            async function logout() {
+                if (!supabase) return;
+                const { error } = await supabase.auth.signOut();
+                if (error) alert("Error al cerrar sesión: " + error.message);
+            }
+
+            function updateAuthUI(user) {
+                currentUser = user;
+                const loggedOutDiv = document.getElementById('userLoggedOut');
+                const loggedInDiv = document.getElementById('userLoggedIn');
+                const userEmailSpan = document.getElementById('userEmail');
+
+                if (user) {
+                    loggedOutDiv.style.display = 'none';
+                    loggedInDiv.style.display = 'block';
+                    userEmailSpan.innerText = user.email;
+                    checkMigration();
+                } else {
+                    loggedOutDiv.style.display = 'block';
+                    loggedInDiv.style.display = 'none';
+                }
+                // Recargar datos para mostrar los del usuario o los locales
+                loadData();
+            }
+
+            async function checkMigration() {
+                const localData = JSON.parse(localStorage.getItem("petQoL_History")) || [];
+                if (localData.length > 0 && currentUser && supabase) {
+                    if (confirm(`Tienes ${localData.length} registros en este dispositivo que no están en la nube. ¿Deseas subirlos a tu cuenta?`)) {
+                        for (const entry of localData) {
+                            await supabase.from('history').insert([{ ...entry, user_id: currentUser.id }]);
+                        }
+                        localStorage.removeItem("petQoL_History");
+                        alert("Datos sincronizados con éxito.");
+                        loadData();
+                    }
                 }
             }
 
             // ESTA ES LA PARTE NUEVA IMPORTANTE:
             // Se ejecuta cuando la ventana termina de cargar
-            window.onload = function () {
+            window.onload = async function () {
+                // Configurar eventos de Auth
+                document.getElementById('loginBtn').onclick = loginWithGoogle;
+                document.getElementById('logoutBtn').onclick = logout;
+
+                if (supabase) {
+                    // Escuchar cambios de estado de auth
+                    supabase.auth.onAuthStateChange((event, session) => {
+                        updateAuthUI(session?.user ?? null);
+                    });
+
+                    // Verificar sesión inicial
+                    const { data: { session } } = await supabase.auth.getSession();
+                    updateAuthUI(session?.user ?? null);
+                }
+
                 resetToDefault(); // Forza a que las barras y números coincidan en 5
                 loadData(); // Carga el historial
 
