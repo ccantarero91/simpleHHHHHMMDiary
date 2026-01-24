@@ -46,10 +46,26 @@ using ( auth.uid() = user_id );
 ```
 
 ### 3. Habilitar Autenticación con Google
-1. En Supabase, ve a **Authentication > Providers**.
-2. Habilita **Google**.
-3. Sigue las instrucciones para configurar el `Client ID` y `Client Secret` desde la consola de Google Cloud.
-4. Asegúrate de añadir la `Callback URL` que te proporciona Supabase en tu configuración de Google Cloud.
+
+Para que el login funcione, necesitas conectar Supabase con Google Cloud:
+
+#### A. En Google Cloud Console
+1. Ve a [Google Cloud Console](https://console.cloud.google.com/).
+2. Crea un nuevo proyecto (o selecciona uno existente).
+3. Configura la **Pantalla de consentimiento de OAuth** (OAuth Consent Screen):
+   - Elige "External".
+   - Rellena los datos básicos (nombre de la app, email de soporte).
+4. Ve a **Credenciales > Crear credenciales > ID de cliente de OAuth**:
+   - Tipo de aplicación: "Aplicación web".
+   - En **URIs de redireccionamiento autorizados**, añade la URL que aparece en Supabase (la verás en el paso B.3).
+5. Copia el **ID de cliente** y el **Secreto de cliente**.
+
+#### B. En Supabase
+1. Ve a **Authentication > Providers > Google**.
+2. Activa el interruptor de Google.
+3. Copia la **Redirect URL** que te da Supabase y pégala en el paso A.4 de Google Cloud.
+4. Pega el **ID de cliente** y el **Secreto de cliente** obtenidos en el paso A.5.
+5. Haz clic en **Save**.
 
 ## Seguridad
 Este proyecto utiliza **Row Level Security (RLS)**. Aunque la URL de Supabase y la llave Anónima son visibles en el código HTML, nadie puede leer ni modificar los datos de otros usuarios. Supabase verifica la identidad del usuario a través de Google antes de permitir cualquier operación en la base de datos.
