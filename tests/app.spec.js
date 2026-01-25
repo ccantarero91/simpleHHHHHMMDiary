@@ -2,31 +2,33 @@ const { test, expect } = require('@playwright/test');
 
 test.describe('HHHMM Diary', () => {
   test.beforeEach(async ({ page }) => {
-    // Log console messages from the browser
-    page.on('console', msg => console.log('BROWSER:', msg.text()));
-
-    // Mock Supabase to avoid network dependencies and hangs
+    // Mock Supabase to avoid network requests and focus on UI logic
     await page.addInitScript(() => {
       window.supabase = {
         createClient: () => ({
           auth: {
-            onAuthStateChange: () => {},
-            getSession: () => Promise.resolve({ data: { session: null }, error: null }),
-            signInWithOAuth: () => Promise.resolve({ error: null }),
-            signOut: () => Promise.resolve({ error: null })
+            onAuthStateChange: (cb) => {
+              cb('SIGNED_OUT', null);
+              return { data: { subscription: { unsubscribe: () => {} } } };
+            },
+            getSession: async () => ({ data: { session: null } }),
+            signInWithOAuth: async () => ({ error: null }),
+            signOut: async () => ({ error: null }),
           },
           from: () => ({
             select: () => ({
-              order: () => Promise.resolve({ data: [], error: null }),
-              eq: () => ({ single: () => Promise.resolve({ data: null, error: null }) })
+              order: () => ({
+                data: [],
+                error: null
+              })
             }),
-            insert: () => Promise.resolve({ error: null }),
-            delete: () => ({ eq: () => Promise.resolve({ error: null }) })
+            insert: async () => ({ error: null }),
+            delete: async () => ({ error: null }),
           })
         })
       };
-      window.localStorage.clear();
     });
+
     await page.goto('/');
   });
 
@@ -35,51 +37,37 @@ test.describe('HHHMM Diary', () => {
   });
 
   test('should allow saving a new entry and show it in history', async ({ page }) => {
-    // Fill observations
+    await page.fill('#hunger', '8');
     await page.fill('#observations', 'Test observation');
 
-    // Change a slider value
-    await page.locator('#hurt').evaluate(el => el.value = 8);
-    await page.locator('#hurt').dispatchEvent('input');
-
-    // Handle the alert
     page.on('dialog', async dialog => {
-      expect(dialog.message()).toContain('Registro guardado con éxito');
+      expect(dialog.message()).toContain('Registro guardado');
       await dialog.dismiss();
     });
 
-    // Click save button
     await page.click('#saveBtn');
+    await expect(page.locator('.history-container')).toBeVisible();
 
-    // Check if the record appears in the table
-    const firstRow = page.locator('#historyTable tbody tr').first();
-    await expect(firstRow).toBeVisible();
-
-    // The table shows score, let's check it. Default is 5 for all.
-    // We changed 'hurt' from 5 to 8. So total should be 5*6 + 8 = 38.
-    await expect(firstRow).toContainText('38 / 70');
+    const firstRow = page.locator('#historyBody tr').first();
+    await expect(firstRow).toContainText('38 / 70'); // 5*6 + 8 = 38
   });
 
   test('should show details in a modal', async ({ page }) => {
     await page.fill('#observations', 'Detailed observation');
 
-    // Handle the alert
-    page.on('dialog', dialog => dialog.dismiss());
+    page.on('dialog', async dialog => await dialog.dismiss());
     await page.click('#saveBtn');
 
-    // Click on the detail icon (📝)
-    await page.click('span[role="button"][aria-label="Ver detalle"]');
-
-    // Check modal content
-    await expect(page.locator('#helpModal')).toBeVisible();
+    await page.click('.detail-btn');
+    await expect(page.locator('#detailModal')).toBeVisible();
     await expect(page.locator('#modalText')).toContainText('Detailed observation');
-    await expect(page.locator('#modalText')).toContainText('- Dolor: 5'); // Default value
+    await expect(page.locator('#modalText')).toContainText('Hambre: 5');
   });
 
   test('should show help modals for categories', async ({ page }) => {
     await page.click('button[data-id="hurt"]');
     await expect(page.locator('#helpModal')).toBeVisible();
-    await expect(page.locator('#modalTitle')).toContainText('Dolor');
-    await expect(page.locator('#modalText')).toContainText('¿El dolor está controlado?');
+    await expect(page.locator('#helpTitle')).toContainText('Dolor');
+    await expect(page.locator('#helpText')).toContainText('¿El dolor está controlado?');
   });
 });

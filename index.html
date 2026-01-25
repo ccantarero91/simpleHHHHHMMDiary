@@ -5,13 +5,25 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Diario HHHHHMM</title>
         <style>
+            :root {
+                --primary: #3498db;
+                --primary-dark: #2980b9;
+                --success: #27ae60;
+                --success-dark: #219150;
+                --danger: #e74c3c;
+                --danger-dark: #c0392b;
+                --bg: #f0f2f5;
+                --card-bg: #ffffff;
+                --text: #333;
+                --text-light: #7f8c8d;
+            }
             body {
                 font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
                 max-width: 600px;
                 margin: 0 auto;
                 padding: 20px;
-                background-color: #f0f2f5;
-                color: #333;
+                background-color: var(--bg);
+                color: var(--text);
             }
             h1 {
                 color: #2c3e50;
@@ -19,14 +31,14 @@
                 margin-bottom: 30px;
             }
             .card {
-                background: white;
+                background: var(--card-bg);
                 padding: 25px;
                 border-radius: 15px;
                 box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
                 margin-bottom: 20px;
             }
             h3 {
-                border-bottom: 2px solid #f0f2f5;
+                border-bottom: 2px solid var(--bg);
                 padding-bottom: 10px;
                 margin-top: 0;
                 color: #444;
@@ -39,18 +51,12 @@
                 color: #2c3e50;
                 font-size: 1.05em;
             }
-            .desc {
-                font-size: 0.85em;
-                color: #7f8c8d;
-                margin-bottom: 8px;
-                margin-top: 2px;
-            }
 
             .help-icon {
                 display: inline-block;
-                width: 20px;
-                height: 20px;
-                background-color: #3498db;
+                width: 24px;
+                height: 24px;
+                background-color: var(--primary);
                 color: white;
                 border: none;
                 padding: 0;
@@ -59,15 +65,19 @@
                 font-weight: bold;
                 cursor: pointer;
                 margin-left: 10px;
-                margin-top: 0;
-                line-height: 20px;
+                line-height: 24px;
                 font-family: inherit;
+                font-size: 14px;
+                vertical-align: middle;
             }
             .help-icon:hover {
-                background-color: #2980b9;
+                background-color: var(--primary-dark);
+            }
+            .help-icon:focus-visible {
+                outline: 3px solid var(--primary);
+                outline-offset: 2px;
             }
 
-            /* Estilo de las barras (sliders) */
             input[type="range"] {
                 -webkit-appearance: none;
                 width: 100%;
@@ -77,6 +87,7 @@
                 outline: none;
                 opacity: 0.9;
                 transition: opacity 0.2s;
+                margin-top: 10px;
             }
             input[type="range"]:hover {
                 opacity: 1;
@@ -87,7 +98,7 @@
                 width: 25px;
                 height: 25px;
                 border-radius: 50%;
-                background: #3498db;
+                background: var(--primary);
                 cursor: pointer;
                 border: 2px solid white;
                 box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
@@ -96,7 +107,7 @@
                 width: 25px;
                 height: 25px;
                 border-radius: 50%;
-                background: #3498db;
+                background: var(--primary);
                 cursor: pointer;
                 border: 2px solid white;
                 box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
@@ -104,23 +115,25 @@
 
             textarea {
                 width: 100%;
-                padding: 10px;
-                border-radius: 5px;
+                padding: 12px;
+                border-radius: 8px;
                 border: 1px solid #ccc;
                 font-family: inherit;
                 font-size: 1em;
                 margin-top: 10px;
+                box-sizing: border-box;
+                resize: vertical;
             }
 
             .score-display {
                 float: right;
                 font-weight: bold;
-                color: #3498db;
+                color: var(--primary);
                 font-size: 1.2em;
             }
 
             button {
-                background: #27ae60;
+                background: var(--success);
                 color: white;
                 border: none;
                 padding: 15px;
@@ -133,96 +146,108 @@
                 transition: background 0.3s;
             }
             button:hover {
-                background: #219150;
+                background: var(--success-dark);
             }
             button:focus-visible {
-                outline: 3px solid #3498db;
+                outline: 3px solid var(--primary);
                 outline-offset: 2px;
             }
             button.delete-btn {
-                background: #e74c3c;
+                background: var(--danger);
                 margin-top: 10px;
                 font-size: 0.9em;
                 padding: 10px;
-                width: 100%;
             }
             button.delete-btn:hover {
-                background: #c0392b;
+                background: var(--danger-dark);
             }
 
-            table {
+            .history-table {
                 width: 100%;
                 border-collapse: collapse;
                 margin-top: 15px;
             }
-            th,
-            td {
+            .history-table th,
+            .history-table td {
                 border-bottom: 1px solid #eee;
                 padding: 12px 8px;
                 text-align: left;
             }
-            th {
+            .history-table th {
                 background-color: #f8f9fa;
                 color: #555;
                 font-weight: 600;
             }
             .low-score {
-                color: #e74c3c;
+                color: var(--danger);
                 font-weight: bold;
             }
             .good-score {
-                color: #27ae60;
+                color: var(--success);
                 font-weight: bold;
             }
 
-            /* Estilos del Modal */
+            .detail-btn {
+                background: none !important;
+                color: inherit !important;
+                padding: 0 !important;
+                margin-top: 0 !important;
+                width: auto !important;
+                border: none !important;
+                font-size: 1.2em !important;
+                cursor: pointer;
+            }
+
+            /* Modal Styles */
             .modal {
                 display: none;
                 position: fixed;
-                z-index: 1;
+                z-index: 100;
                 left: 0;
                 top: 0;
                 width: 100%;
                 height: 100%;
-                overflow: auto;
                 background-color: rgba(0, 0, 0, 0.5);
+                overflow-y: auto;
             }
             .modal-content {
                 background-color: #fefefe;
-                margin: 15% auto;
-                padding: 20px;
-                border: 1px solid #888;
-                width: 80%;
+                margin: 10% auto;
+                padding: 25px;
+                border-radius: 15px;
+                width: 90%;
                 max-width: 500px;
-                border-radius: 10px;
+                position: relative;
+                box-shadow: 0 5px 20px rgba(0,0,0,0.2);
             }
-            .close-btn {
+            .close {
                 color: #aaa;
-                float: right;
+                position: absolute;
+                right: 20px;
+                top: 15px;
                 font-size: 28px;
                 font-weight: bold;
                 cursor: pointer;
                 background: none;
                 border: none;
                 padding: 0;
-                margin-top: 0;
+                margin: 0;
                 width: auto;
                 line-height: 1;
             }
-            .close-btn:hover {
+            .close:hover {
                 color: #333;
-                background: none;
             }
             #modalText {
                 white-space: pre-wrap;
                 line-height: 1.6;
+                margin-top: 20px;
             }
         </style>
     </head>
     <body>
         <h1>🐾 Diario HHHHHMM</h1>
 
-        <!-- Sección de Autenticación -->
         <div id="authSection" class="card" style="text-align: center;">
             <div id="userLoggedOut">
                 <p>Inicia sesión para guardar tu historial en la nube y acceder desde cualquier dispositivo.</p>
@@ -247,130 +272,41 @@
             </p>
         </div>
 
-        <div
-            id="helpModal"
-            class="modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="modalTitle"
-        >
-            <div class="modal-content">
-                <button type="button" class="close-btn" aria-label="Cerrar">&times;</button>
-                <h3 id="modalTitle"></h3>
-                <p id="modalText"></p>
-            </div>
-        </div>
-
         <div class="card">
-            <label for="hurt"
-                >Hurt (Dolor)
-                <button type="button" class="help-icon" data-id="hurt" aria-label="Ayuda sobre Dolor">?</button>
-                <span id="val-hurt" class="score-display">5</span></label>
-            <input
-                type="range"
-                id="hurt"
-                min="0"
-                max="10"
-                value="5"
-                oninput="updateVal('hurt', this.value)"
-            />
+            <label for="hurt">Hurt (Dolor) <button type="button" class="help-icon" data-id="hurt" aria-label="Ayuda para Dolor (Hurt)">?</button> <span id="val-hurt" class="score-display">5</span></label>
+            <input type="range" id="hurt" min="0" max="10" value="5">
 
-            <label for="hunger"
-                >Hunger (Hambre)
-                <button type="button" class="help-icon" data-id="hunger" aria-label="Ayuda sobre Hambre">?</button>
-                <span id="val-hunger" class="score-display">5</span></label>
-            <input
-                type="range"
-                id="hunger"
-                min="0"
-                max="10"
-                value="5"
-                oninput="updateVal('hunger', this.value)"
-            />
+            <label for="hunger">Hunger (Hambre) <button type="button" class="help-icon" data-id="hunger" aria-label="Ayuda para Hambre (Hunger)">?</button> <span id="val-hunger" class="score-display">5</span></label>
+            <input type="range" id="hunger" min="0" max="10" value="5">
 
-            <label for="hydra"
-                >Hydration (Hidratación)
-                <button type="button" class="help-icon" data-id="hydra" aria-label="Ayuda sobre Hidratación">?</button>
-                <span id="val-hydra" class="score-display">5</span></label>
-            <input
-                type="range"
-                id="hydra"
-                min="0"
-                max="10"
-                value="5"
-                oninput="updateVal('hydra', this.value)"
-            />
+            <label for="hydra">Hydration (Hidratación) <button type="button" class="help-icon" data-id="hydra" aria-label="Ayuda para Hidratación (Hydration)">?</button> <span id="val-hydra" class="score-display">5</span></label>
+            <input type="range" id="hydra" min="0" max="10" value="5">
 
-            <label for="hygiene"
-                >Hygiene (Higiene)
-                <button type="button" class="help-icon" data-id="hygiene" aria-label="Ayuda sobre Higiene">?</button>
-                <span id="val-hygiene" class="score-display">5</span></label>
-            <input
-                type="range"
-                id="hygiene"
-                min="0"
-                max="10"
-                value="5"
-                oninput="updateVal('hygiene', this.value)"
-            />
+            <label for="hygiene">Hygiene (Higiene) <button type="button" class="help-icon" data-id="hygiene" aria-label="Ayuda para Higiene (Hygiene)">?</button> <span id="val-hygiene" class="score-display">5</span></label>
+            <input type="range" id="hygiene" min="0" max="10" value="5">
 
-            <label for="happy"
-                >Happiness (Felicidad)
-                <button type="button" class="help-icon" data-id="happy" aria-label="Ayuda sobre Felicidad">?</button>
-                <span id="val-happy" class="score-display">5</span></label>
-            <input
-                type="range"
-                id="happy"
-                min="0"
-                max="10"
-                value="5"
-                oninput="updateVal('happy', this.value)"
-            />
+            <label for="happy">Happiness (Felicidad) <button type="button" class="help-icon" data-id="happy" aria-label="Ayuda para Felicidad (Happiness)">?</button> <span id="val-happy" class="score-display">5</span></label>
+            <input type="range" id="happy" min="0" max="10" value="5">
 
-            <label for="mobility"
-                >Mobility (Movilidad)
-                <button type="button" class="help-icon" data-id="mobility" aria-label="Ayuda sobre Movilidad">?</button>
-                <span id="val-mobility" class="score-display">5</span></label>
-            <input
-                type="range"
-                id="mobility"
-                min="0"
-                max="10"
-                value="5"
-                oninput="updateVal('mobility', this.value)"
-            />
+            <label for="mobility">Mobility (Movilidad) <button type="button" class="help-icon" data-id="mobility" aria-label="Ayuda para Movilidad (Mobility)">?</button> <span id="val-mobility" class="score-display">5</span></label>
+            <input type="range" id="mobility" min="0" max="10" value="5">
 
-            <label for="days"
-                >More Good Days (Días Buenos)
-                <button type="button" class="help-icon" data-id="days" aria-label="Ayuda sobre Días Buenos">?</button>
-                <span id="val-days" class="score-display">5</span></label>
-            <input
-                type="range"
-                id="days"
-                min="0"
-                max="10"
-                value="5"
-                oninput="updateVal('days', this.value)"
-            />
+            <label for="days">More Good Days (Días Buenos) <button type="button" class="help-icon" data-id="days" aria-label="Ayuda para Días Buenos (More Good Days)">?</button> <span id="val-days" class="score-display">5</span></label>
+            <input type="range" id="days" min="0" max="10" value="5">
 
             <label for="observations">Observaciones</label>
-            <textarea
-                id="observations"
-                rows="3"
-                placeholder="Añade aquí cualquier detalle relevante..."
-            ></textarea>
+            <textarea id="observations" rows="3" placeholder="Añade aquí cualquier detalle relevante..."></textarea>
 
             <button type="button" id="saveBtn">💾 Guardar Registro</button>
         </div>
 
-        <div class="card">
+        <div class="history-container card" style="display: none;">
             <h3>Historial</h3>
-            <p style="font-style: italic; font-size: 0.85em; color: #7f8c8d">
-                * Un total superior a 35 es aceptable. Debajo de 35 requiere
-                consulta veterinaria.
+            <p style="font-style: italic; font-size: 0.85em; color: var(--text-light); margin-bottom: 15px;">
+                * Un total superior a 35 es aceptable. Debajo de 35 requiere consulta veterinaria.
             </p>
             <div style="overflow-x: auto;">
-                <table id="historyTable">
+                <table class="history-table">
                     <thead>
                         <tr>
                             <th>Fecha</th>
@@ -379,310 +315,138 @@
                             <th>Detalle</th>
                         </tr>
                     </thead>
-                    <tbody></tbody>
+                    <tbody id="historyBody"></tbody>
                 </table>
             </div>
-            <button type="button" id="clearBtn" class="delete-btn">
-                🗑️ Borrar Historial
-            </button>
+            <button type="button" id="clearBtn" class="delete-btn">🗑️ Borrar Historial</button>
+        </div>
+
+        <!-- Modals -->
+        <div id="helpModal" class="modal" role="dialog" aria-modal="true">
+            <div class="modal-content">
+                <button type="button" class="close" aria-label="Cerrar">&times;</button>
+                <h3 id="helpTitle"></h3>
+                <div id="helpText" style="white-space: pre-wrap; margin-top: 15px;"></div>
+            </div>
+        </div>
+
+        <div id="detailModal" class="modal" role="dialog" aria-modal="true">
+            <div class="modal-content">
+                <button type="button" class="close" aria-label="Cerrar">&times;</button>
+                <h3>Detalle de Evaluación</h3>
+                <div id="modalText"></div>
+            </div>
         </div>
 
         <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
         <script>
-            // Configuración de Supabase (Placeholder)
-            // El usuario deberá reemplazar estos valores con los de su proyecto
-            const SUPABASE_URL = 'https://zhbiwuuhzysgocobrqkb.supabase.co'; //'TU_SUPABASE_URL';
-            const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoYml3dXVoenlzZ29jb2JycWtiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkyNTExMjksImV4cCI6MjA4NDgyNzEyOX0.nVcvRQNPJpXuDEiBTs7pgNPI115ksu0H5iZSmeugTEY';//'TU_SUPABASE_ANON_KEY';
+            // Configuración de Supabase
+            const SUPABASE_URL = 'https://zhbiwuuhzysgocobrqkb.supabase.co';
+            const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpoYml3dXVoenlzZ29jb2JycWtiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkyNTExMjksImV4cCI6MjA4NDgyNzEyOX0.nVcvRQNPJpXuDEiBTs7pgNPI115ksu0H5iZSmeugTEY';
+
             let supabaseClient = null;
             let currentUser = null;
 
-            // Helpers para persistencia robusta
+            // Helpers para localStorage con try-catch (Protección para Brave/iOS Private)
             function getLocalHistory() {
                 try {
-                    const data = localStorage.getItem("petQoL_History");
+                    const data = localStorage.getItem('petQoL_History');
                     return data ? JSON.parse(data) : [];
                 } catch (e) {
-                    console.error("Error leyendo localStorage:", e);
+                    console.error("Error al leer de localStorage:", e);
                     return [];
                 }
             }
 
-            function setLocalHistory(data) {
+            function setLocalHistory(history) {
                 try {
-                    localStorage.setItem("petQoL_History", JSON.stringify(data));
-                    return true;
+                    localStorage.setItem('petQoL_History', JSON.stringify(history));
                 } catch (e) {
-                    console.error("Error guardando en localStorage:", e);
-                    alert("No se pudo guardar en el navegador. Comprueba si estás en modo privado o si el almacenamiento está lleno.");
-                    return false;
+                    console.error("Error al escribir en localStorage:", e);
+                    alert("No se pudo guardar localmente. El modo incógnito o el almacenamiento lleno pueden ser la causa.");
                 }
             }
 
+            // Inicialización de Supabase
             try {
-                if (SUPABASE_URL !== 'TU_SUPABASE_URL' && window.supabase) {
+                if (window.supabase) {
                     supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                     console.log("Supabase inicializado correctamente.");
-                } else if (SUPABASE_URL && SUPABASE_URL !== 'TU_SUPABASE_URL' && !window.supabase) {
-                    console.error("La librería de Supabase no se cargó. Revisa tu conexión o bloqueadores.");
+                } else {
+                    console.warn("Supabase CDN no cargado. Funcionando en modo local.");
                 }
             } catch (e) {
                 console.error("Error al inicializar Supabase:", e);
             }
 
-            const ids = [
-                "hurt",
-                "hunger",
-                "hydra",
-                "hygiene",
-                "happy",
-                "mobility",
-                "days",
-            ];
-
-            const labels = {
-                hurt: "Dolor",
-                hunger: "Hambre",
-                hydra: "Hidratación",
-                hygiene: "Higiene",
-                happy: "Felicidad",
-                mobility: "Movilidad",
-                days: "Días Buenos",
+            const categories = {
+                hurt: { label: "Dolor", help: "¿El dolor está controlado? ¿Respira bien?\n\n0: Dolor severo, constante.\n5: Dolor moderado, controlado con medicación.\n10: Sin signos de dolor." },
+                hunger: { label: "Hambre", help: "¿Come con ganas? ¿Necesita ayuda?\n\n0: No come nada.\n5: Come con estímulo o comida especial.\n10: Apetito normal." },
+                hydra: { label: "Hidratación", help: "¿Bebe suficiente? ¿No vomita?\n\n0: Signos de deshidratación, vómitos.\n5: Bebe si se le ofrece.\n10: Bebe y se hidrata bien por sí mismo." },
+                hygiene: { label: "Higiene", help: "¿Se mantiene limpio? ¿Puede hacer sus necesidades?\n\n0: Incapaz de asearse, sucio.\n5: Necesita ayuda para mantenerse limpio.\n10: Se asea correctamente." },
+                happy: { label: "Felicidad", help: "¿Mueve la cola? ¿Disfruta sus juguetes o mimos?\n\n0: Apático, no interactúa.\n5: Muestra algo de interés.\n10: Juguetón y receptivo." },
+                mobility: { label: "Movilidad", help: "¿Puede levantarse y caminar?\n\n0: No se levanta.\n5: Se mueve con dificultad o ayuda.\n10: Se mueve con facilidad." },
+                days: { label: "Días Buenos", help: "¿Los días buenos superan a los malos?\n\n0: Todo malo.\n2: Tres últimos días malos.\n4: Último día malo.\n6: Un día bueno.\n8: Dos últimos días buenos.\n10: Todo bueno." }
             };
 
-            const helpTexts = {
-                hurt: "¿El dolor está controlado? ¿Respira bien?\n\n0: Dolor severo, constante.\n5: Dolor moderado, controlado con medicación.\n10: Sin signos de dolor.",
-                hunger: "¿Come con ganas? ¿Necesita ayuda?\n\n0: No come nada.\n5: Come con estímulo o comida especial.\n10: Apetito normal.",
-                hydra: "¿Bebe suficiente? ¿No vomita?\n\n0: Signos de deshidratación, vómitos.\n5: Bebe si se le ofrece.\n10: Bebe y se hidrata bien por sí mismo.",
-                hygiene: "¿Se mantiene limpio? ¿Puede hacer sus necesidades?\n\n0: Incapaz de asearse, sucio.\n5: Necesita ayuda para mantenerse limpio.\n10: Se asea correctamente.",
-                happy: "¿Mueve la cola? ¿Disfruta sus juguetes o mimos?\n\n0: Apático, no interactúa.\n5: Muestra algo de interés.\n10: Juguetón y receptivo.",
-                mobility: "¿Puede levantarse y caminar?\n\n0: No se levanta.\n5: Se mueve con dificultad o ayuda.\n10: Se mueve con facilidad.",
-                days: "¿Los días buenos superan a los malos?\n\n0: Todo malo.\n2: Tres últimos días malos.\n4: Último día malo.\n6: Un día bueno.\n8: Dos últimos días buenos.\n10: Todo bueno.",
-            };
+            document.addEventListener('DOMContentLoaded', () => {
+                console.log("DOM listo. Configurando listeners...");
 
-            // Función para actualizar el número visualmente
-            function updateVal(id, val) {
-                document.getElementById("val-" + id).innerText = val;
-            }
-
-            // Función que resetea todo a 5 (Visual y Lógico)
-            function resetToDefault() {
-                ids.forEach((id) => {
+                // Configurar sliders
+                Object.keys(categories).forEach(id => {
                     const slider = document.getElementById(id);
-                    slider.value = 5; // Mueve la barra al centro
-                    updateVal(id, 5); // Pone el número en 5
+                    const display = document.getElementById(`val-${id}`);
+                    slider.addEventListener('input', (e) => {
+                        display.innerText = e.target.value;
+                    });
                 });
-                document.getElementById("observations").value = "";
-            }
 
-            async function loadData() {
-                try {
-                    let data = [];
-
-                    if (currentUser && supabaseClient) {
-                        const { data: dbData, error } = await supabaseClient
-                            .from('history')
-                            .select('*')
-                            .order('created_at', { ascending: true });
-
-                        if (error) {
-                            console.error("Error cargando de Supabase:", error);
-                            data = getLocalHistory();
-                        } else {
-                            data = dbData;
-                        }
-                    } else {
-                        data = getLocalHistory();
-                    }
-
-                    const tbody = document.querySelector("#historyTable tbody");
-                    if (!tbody) return;
-                    tbody.innerHTML = "";
-
-                    if (!data || data.length === 0) {
-                        tbody.innerHTML =
-                            '<tr><td colspan="4" style="text-align:center; color:#aaa;">No hay registros aún</td></tr>';
-                        return;
-                    }
-
-                    const reversedData = [...data].reverse();
-                    reversedData.forEach((entry, index) => {
-                        if (!entry) return;
-                        // Si viene de Supabase usamos su id, si no el índice
-                        const entryId = entry.id || (data.length - 1 - index);
-                        const isLow = (entry.total || 0) < 35;
-
-                        const row = `<tr>
-                        <td>${entry.date || 'Sin fecha'}</td>
-                        <td style="font-weight:bold; font-size:1.1em;">${entry.total || 0} / 70</td>
-                        <td class="${isLow ? "low-score" : "good-score"}">
-                            ${isLow ? "⚠️ Alerta" : "✅ Estable"}
-                        </td>
-                        <td style="text-align:center;">
-                            <span style="cursor:pointer; font-size:1.2em;" onclick="showDetail('${entryId}')" role="button" aria-label="Ver detalle">📝</span>
-                        </td>
-                    </tr>`;
-                        tbody.innerHTML += row;
+                // Configurar botones de ayuda
+                document.querySelectorAll('.help-icon').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.dataset.id;
+                        document.getElementById('helpTitle').innerText = categories[id].label;
+                        document.getElementById('helpText').innerText = categories[id].help;
+                        document.getElementById('helpModal').style.display = 'block';
                     });
-                } catch (e) {
-                    console.error("Error en loadData:", e);
-                }
-            }
+                });
 
-            async function showDetail(id) {
-                try {
-                    let entry;
-                    if (currentUser && supabaseClient && typeof id === 'string' && id.length > 10) {
-                        const { data, error } = await supabaseClient
-                            .from('history')
-                            .select('*')
-                            .eq('id', id)
-                            .single();
-                        if (error) throw error;
-                        entry = data;
-                    } else {
-                        const data = getLocalHistory();
-                        entry = data[id];
+                // Botón Guardar
+                document.getElementById('saveBtn').addEventListener('click', saveEntry);
+
+                // Botón Borrar
+                document.getElementById('clearBtn').addEventListener('click', clearHistory);
+
+                // Auth Listeners
+                document.getElementById('loginBtn').addEventListener('click', loginWithGoogle);
+                document.getElementById('logoutBtn').addEventListener('click', logout);
+
+                // Modal Close
+                document.querySelectorAll('.close').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        btn.closest('.modal').style.display = 'none';
+                    });
+                });
+
+                window.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('modal')) {
+                        e.target.style.display = 'none';
                     }
-                    if (!entry) return;
+                });
 
-                    const modal = document.getElementById("helpModal");
-                    const modalTitle = document.getElementById("modalTitle");
-                    const modalText = document.getElementById("modalText");
-
-                    modalTitle.innerText = `Detalle del Registro - ${entry.date || ''}`;
-
-                    let details = `Puntuación Total: ${entry.total || 0} / 70\n\n`;
-                    details += "DESGLOSE:\n";
-                    if (entry.scores) {
-                        for (const sId in entry.scores) {
-                            details += `- ${labels[sId] || sId}: ${entry.scores[sId]}\n`;
-                        }
-                    }
-
-                    if (entry.observations) {
-                        details += `\nOBSERVACIONES:\n${entry.observations}`;
-                    } else {
-                        details += `\nSIN OBSERVACIONES.`;
-                    }
-
-                    modalText.innerText = details;
-                    modal.style.display = "block";
-                } catch (e) {
-                    console.error("Error en showDetail:", e);
-                }
-            }
-
-            async function saveEntry() {
-                const saveBtn = document.getElementById('saveBtn');
-                if (saveBtn) saveBtn.disabled = true;
-
-                try {
-                    let total = 0;
-                    const scores = {};
-                    ids.forEach((id) => {
-                        const el = document.getElementById(id);
-                        const value = el ? parseInt(el.value) : 5;
-                        scores[id] = value;
-                        total += value;
+                // Inicializar Auth
+                if (supabaseClient) {
+                    supabaseClient.auth.onAuthStateChange((event, session) => {
+                        updateAuthUI(session?.user ?? null);
                     });
 
-                    const observations = document.getElementById("observations").value;
-
-                    // Formatear fecha robusta
-                    const now = new Date();
-                    const day = String(now.getDate()).padStart(2, '0');
-                    const month = String(now.getMonth() + 1).padStart(2, '0');
-                    const year = now.getFullYear();
-                    const hours = String(now.getHours()).padStart(2, '0');
-                    const minutes = String(now.getMinutes()).padStart(2, '0');
-                    const dateStr = `${day}/${month}/${year} ${hours}:${minutes}`;
-
-                    const entry = {
-                        date: dateStr,
-                        total: total,
-                        scores: scores,
-                        observations: observations,
-                    };
-
-                    if (currentUser && supabaseClient) {
-                        const { error } = await supabaseClient
-                            .from('history')
-                            .insert([{ ...entry, user_id: currentUser.id }]);
-
-                        if (error) {
-                            throw new Error("Error al guardar en la nube: " + error.message);
-                        }
-                    } else {
-                        const data = getLocalHistory();
-                        data.push(entry);
-                        if (!setLocalHistory(data)) return;
-                    }
-
-                    await loadData();
-                    alert(`Registro guardado con éxito.\nPuntuación: ${total}/70`);
-                    resetToDefault();
-                } catch (e) {
-                    console.error("Error en saveEntry:", e);
-                    alert("No se pudo guardar el registro: " + e.message);
-                } finally {
-                    if (saveBtn) saveBtn.disabled = false;
-                }
-            }
-
-            async function clearData() {
-                if (
-                    confirm(
-                        "¿Estás seguro de borrar todo el historial? Esta acción no se puede deshacer.",
-                    )
-                ) {
-                    try {
-                        if (currentUser && supabaseClient) {
-                            const { error } = await supabaseClient
-                                .from('history')
-                                .delete()
-                                .eq('user_id', currentUser.id);
-                            if (error) throw error;
-                        } else {
-                            localStorage.removeItem("petQoL_History");
-                        }
-                        await loadData();
-                    } catch (e) {
-                        console.error("Error en clearData:", e);
-                        alert("Error al borrar datos: " + e.message);
-                    }
-                }
-            }
-
-            async function loginWithGoogle() {
-                console.log("Botón login pulsado.");
-                if (!window.supabase) {
-                    alert("La librería de Supabase no ha cargado. Por favor, recarga la página o comprueba tu conexión a internet.");
-                    return;
-                }
-                if (!supabaseClient) {
-                    alert("Por favor, configura las credenciales de Supabase en el código (variables SUPABASE_URL y SUPABASE_ANON_KEY).");
-                    return;
-                }
-                try {
-                    console.log("Llamando a signInWithOAuth...");
-                    const { error } = await supabaseClient.auth.signInWithOAuth({
-                        provider: 'google',
-                        options: {
-                            redirectTo: window.location.origin + window.location.pathname
-                        }
+                    supabaseClient.auth.getSession().then(({ data: { session } }) => {
+                        updateAuthUI(session?.user ?? null);
                     });
-                    if (error) throw error;
-                } catch (err) {
-                    console.error("Error en loginWithGoogle:", err);
-                    alert("Error al iniciar sesión: " + (err.message || err));
+                } else {
+                    updateHistoryTable();
                 }
-            }
-
-            async function logout() {
-                if (!supabaseClient) return;
-                const { error } = await supabaseClient.auth.signOut();
-                if (error) alert("Error al cerrar sesión: " + error.message);
-            }
+            });
 
             function updateAuthUI(user) {
                 currentUser = user;
@@ -699,79 +463,204 @@
                     loggedOutDiv.style.display = 'block';
                     loggedInDiv.style.display = 'none';
                 }
-                // Recargar datos para mostrar los del usuario o los locales
-                loadData();
+                updateHistoryTable();
             }
 
             async function checkMigration() {
-                const localData = JSON.parse(localStorage.getItem("petQoL_History")) || [];
+                const localData = getLocalHistory();
                 if (localData.length > 0 && currentUser && supabaseClient) {
                     if (confirm(`Tienes ${localData.length} registros en este dispositivo que no están en la nube. ¿Deseas subirlos a tu cuenta?`)) {
                         for (const entry of localData) {
-                            await supabaseClient.from('history').insert([{ ...entry, user_id: currentUser.id }]);
+                            try {
+                                await supabaseClient.from('history').insert([{ ...entry, user_id: currentUser.id }]);
+                            } catch (e) {
+                                console.error("Error migrando entrada:", e);
+                            }
                         }
-                        localStorage.removeItem("petQoL_History");
+                        localStorage.removeItem('petQoL_History');
                         alert("Datos sincronizados con éxito.");
-                        loadData();
+                        updateHistoryTable();
                     }
                 }
             }
 
-            // Se ejecuta cuando el DOM está listo
-            document.addEventListener('DOMContentLoaded', function () {
-                console.log("DOM listo. Configurando listeners...");
+            async function updateHistoryTable() {
+                let history = [];
+                const historyContainer = document.querySelector('.history-container');
+                const tbody = document.getElementById('historyBody');
 
-                const loginBtn = document.getElementById('loginBtn');
-                const logoutBtn = document.getElementById('logoutBtn');
-                const saveBtn = document.getElementById('saveBtn');
-                const clearBtn = document.getElementById('clearBtn');
+                try {
+                    if (currentUser && supabaseClient) {
+                        const { data, error } = await supabaseClient
+                            .from('history')
+                            .select('*')
+                            .order('date', { ascending: false });
 
-                if (loginBtn) loginBtn.addEventListener('click', loginWithGoogle);
-                if (logoutBtn) logoutBtn.addEventListener('click', logout);
-                if (saveBtn) saveBtn.addEventListener('click', saveEntry);
-                if (clearBtn) clearBtn.addEventListener('click', clearData);
-
-                if (supabaseClient) {
-                    // Escuchar cambios de estado de auth
-                    supabaseClient.auth.onAuthStateChange((event, session) => {
-                        updateAuthUI(session?.user ?? null);
-                    });
-
-                    // Verificar sesión inicial (No bloqueante)
-                    supabaseClient.auth.getSession().then(({ data: { session } }) => {
-                        updateAuthUI(session?.user ?? null);
-                    }).catch(err => {
-                        console.error("Error obteniendo sesión:", err);
-                        loadData();
-                    });
-                } else {
-                    loadData();
-                }
-
-                resetToDefault(); // Forza a que las barras y números coincidan en 5
-
-                // Configurar el modal
-                const modal = document.getElementById("helpModal");
-                const modalTitle = document.getElementById("modalTitle");
-                const modalText = document.getElementById("modalText");
-                const closeBtn = document.querySelector(".close-btn");
-                closeBtn.onclick = () => (modal.style.display = "none");
-                window.onclick = (event) => {
-                    if (event.target == modal) {
-                        modal.style.display = "none";
+                        if (error) throw error;
+                        history = data;
+                    } else {
+                        history = getLocalHistory().reverse();
                     }
-                };
 
-                // Asignar eventos a los iconos de ayuda
-                document.querySelectorAll(".help-icon").forEach((icon) => {
-                    icon.addEventListener('click', function () {
-                        const id = this.dataset.id;
-                        modalTitle.innerText = labels[id];
-                        modalText.innerText = helpTexts[id];
-                        modal.style.display = "block";
+                    if (history.length === 0) {
+                        historyContainer.style.display = 'none';
+                        return;
+                    }
+
+                    historyContainer.style.display = 'block';
+                    tbody.innerHTML = '';
+
+                    history.forEach((entry, index) => {
+                        const row = document.createElement('tr');
+                        const dateObj = new Date(entry.date);
+                        const dateStr = isNaN(dateObj.getTime()) ? entry.date : dateObj.toLocaleString();
+
+                        row.innerHTML = `
+                            <td>${dateStr}</td>
+                            <td>${entry.total} / 70</td>
+                            <td class="${entry.total >= 35 ? 'good-score' : 'low-score'}">
+                                ${entry.total >= 35 ? '✅ Aceptable' : '⚠️ Crítico'}
+                            </td>
+                            <td><button type="button" class="detail-btn" data-id="${entry.id || (history.length - 1 - index)}" aria-label="Ver detalles">📓</button></td>
+                        `;
+                        tbody.appendChild(row);
                     });
+
+                    // Add click listeners to detail buttons
+                    tbody.querySelectorAll('.detail-btn').forEach(btn => {
+                        btn.addEventListener('click', () => showDetail(btn.dataset.id));
+                    });
+
+                } catch (e) {
+                    console.error("Error al actualizar tabla:", e);
+                }
+            }
+
+            async function saveEntry() {
+                const saveBtn = document.getElementById('saveBtn');
+                saveBtn.disabled = true;
+                saveBtn.innerText = '⌛ Guardando...';
+
+                try {
+                    let total = 0;
+                    const breakdown = {};
+                    Object.keys(categories).forEach(id => {
+                        const val = parseInt(document.getElementById(id).value);
+                        breakdown[id] = val;
+                        total += val;
+                    });
+
+                    const observations = document.getElementById('observations').value;
+                    const entry = {
+                        date: new Date().toISOString(),
+                        total: total,
+                        breakdown: breakdown,
+                        observations: observations
+                    };
+
+                    if (currentUser && supabaseClient) {
+                        const { error } = await supabaseClient
+                            .from('history')
+                            .insert([{ ...entry, user_id: currentUser.id }]);
+                        if (error) throw error;
+                    } else {
+                        const history = getLocalHistory();
+                        history.push(entry);
+                        setLocalHistory(history);
+                    }
+
+                    // Reset form
+                    Object.keys(categories).forEach(id => {
+                        document.getElementById(id).value = 5;
+                        document.getElementById(`val-${id}`).innerText = 5;
+                    });
+                    document.getElementById('observations').value = '';
+
+                    alert(`Registro guardado. Puntuación: ${total}/70`);
+                    updateHistoryTable();
+                } catch (e) {
+                    console.error("Error al guardar:", e);
+                    alert("Error al guardar el registro.");
+                } finally {
+                    saveBtn.disabled = false;
+                    saveBtn.innerText = '💾 Guardar Registro';
+                }
+            }
+
+            async function clearHistory() {
+                if (!confirm("¿Estás seguro de que deseas borrar todo el historial?")) return;
+
+                try {
+                    if (currentUser && supabaseClient) {
+                        const { error } = await supabaseClient
+                            .from('history')
+                            .delete()
+                            .eq('user_id', currentUser.id);
+                        if (error) throw error;
+                    } else {
+                        localStorage.removeItem('petQoL_History');
+                    }
+                    updateHistoryTable();
+                } catch (e) {
+                    console.error("Error al borrar:", e);
+                    alert("Error al borrar el historial.");
+                }
+            }
+
+            async function showDetail(id) {
+                let entry = null;
+                try {
+                    if (currentUser && supabaseClient && isNaN(id)) {
+                        const { data, error } = await supabaseClient
+                            .from('history')
+                            .select('*')
+                            .eq('id', id)
+                            .single();
+                        if (error) throw error;
+                        entry = data;
+                    } else {
+                        const history = getLocalHistory();
+                        // Si id es un índice (para local)
+                        entry = history[id];
+                    }
+
+                    if (!entry) return;
+
+                    let details = `Fecha: ${new Date(entry.date).toLocaleString()}\n`;
+                    details += `Puntuación Total: ${entry.total} / 70\n\n`;
+                    details += `DESGLOSE:\n`;
+
+                    const scores = entry.breakdown || entry.scores || {};
+                    Object.keys(categories).forEach(catId => {
+                        details += `- ${categories[catId].label}: ${scores[catId] || 0}\n`;
+                    });
+
+                    details += `\nOBSERVACIONES:\n${entry.observations || 'Sin observaciones.'}`;
+
+                    document.getElementById('modalText').innerText = details;
+                    document.getElementById('detailModal').style.display = 'block';
+                } catch (e) {
+                    console.error("Error al mostrar detalle:", e);
+                }
+            }
+
+            async function loginWithGoogle() {
+                if (!supabaseClient) {
+                    alert("Supabase no está configurado.");
+                    return;
+                }
+                const redirectUrl = window.location.href.split('#')[0];
+                console.log("Redirect URL:", redirectUrl);
+                const { error } = await supabaseClient.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: { redirectTo: redirectUrl }
                 });
-            });
+                if (error) alert("Error de login: " + error.message);
+            }
+
+            async function logout() {
+                if (supabaseClient) await supabaseClient.auth.signOut();
+            }
         </script>
     </body>
 </html>
