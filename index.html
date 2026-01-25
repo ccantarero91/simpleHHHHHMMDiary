@@ -360,7 +360,7 @@
                 placeholder="Añade aquí cualquier detalle relevante..."
             ></textarea>
 
-            <button onclick="saveEntry()">💾 Guardar Registro</button>
+            <button type="button" id="saveBtn">💾 Guardar Registro</button>
         </div>
 
         <div class="card">
@@ -369,18 +369,20 @@
                 * Un total superior a 35 es aceptable. Debajo de 35 requiere
                 consulta veterinaria.
             </p>
-            <table id="historyTable">
-                <thead>
-                    <tr>
-                        <th>Fecha</th>
-                        <th>Puntuación</th>
-                        <th>Estado</th>
-                        <th>Detalle</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-            <button class="delete-btn" onclick="clearData()">
+            <div style="overflow-x: auto;">
+                <table id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Puntuación</th>
+                            <th>Estado</th>
+                            <th>Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <button type="button" id="clearBtn" class="delete-btn">
                 🗑️ Borrar Historial
             </button>
         </div>
@@ -395,11 +397,33 @@
             let supabase = null;
             let currentUser = null;
 
+            // Helpers para persistencia robusta
+            function getLocalHistory() {
+                try {
+                    const data = localStorage.getItem("petQoL_History");
+                    return data ? JSON.parse(data) : [];
+                } catch (e) {
+                    console.error("Error leyendo localStorage:", e);
+                    return [];
+                }
+            }
+
+            function setLocalHistory(data) {
+                try {
+                    localStorage.setItem("petQoL_History", JSON.stringify(data));
+                    return true;
+                } catch (e) {
+                    console.error("Error guardando en localStorage:", e);
+                    alert("No se pudo guardar en el navegador. Comprueba si estás en modo privado o si el almacenamiento está lleno.");
+                    return false;
+                }
+            }
+
             try {
-                if (SUPABASE_URL !== 'TU_SUPABASE_URL' && window.supabase) {
+                if (SUPABASE_URL && SUPABASE_URL !== 'TU_SUPABASE_URL' && window.supabase) {
                     supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                     console.log("Supabase inicializado correctamente.");
-                } else if (SUPABASE_URL !== 'TU_SUPABASE_URL' && !window.supabase) {
+                } else if (SUPABASE_URL && SUPABASE_URL !== 'TU_SUPABASE_URL' && !window.supabase) {
                     console.error("La librería de Supabase no se cargó. Revisa tu conexión o bloqueadores.");
                 }
             } catch (e) {
@@ -452,141 +476,158 @@
             }
 
             async function loadData() {
-                let data = [];
+                try {
+                    let data = [];
 
-                if (currentUser && supabase) {
-                    const { data: dbData, error } = await supabase
-                        .from('history')
-                        .select('*')
-                        .order('created_at', { ascending: true });
+                    if (currentUser && supabase) {
+                        const { data: dbData, error } = await supabase
+                            .from('history')
+                            .select('*')
+                            .order('created_at', { ascending: true });
 
-                    if (error) {
-                        console.error("Error cargando de Supabase:", error);
-                        // Fallback a localStorage si hay error? O mejor avisar
-                        data = JSON.parse(localStorage.getItem("petQoL_History")) || [];
+                        if (error) {
+                            console.error("Error cargando de Supabase:", error);
+                            data = getLocalHistory();
+                        } else {
+                            data = dbData;
+                        }
                     } else {
-                        data = dbData;
+                        data = getLocalHistory();
                     }
-                } else {
-                    data = JSON.parse(localStorage.getItem("petQoL_History")) || [];
+
+                    const tbody = document.querySelector("#historyTable tbody");
+                    if (!tbody) return;
+                    tbody.innerHTML = "";
+
+                    if (!data || data.length === 0) {
+                        tbody.innerHTML =
+                            '<tr><td colspan="4" style="text-align:center; color:#aaa;">No hay registros aún</td></tr>';
+                        return;
+                    }
+
+                    const reversedData = [...data].reverse();
+                    reversedData.forEach((entry, index) => {
+                        if (!entry) return;
+                        // Si viene de Supabase usamos su id, si no el índice
+                        const entryId = entry.id || (data.length - 1 - index);
+                        const isLow = (entry.total || 0) < 35;
+
+                        const row = `<tr>
+                        <td>${entry.date || 'Sin fecha'}</td>
+                        <td style="font-weight:bold; font-size:1.1em;">${entry.total || 0} / 70</td>
+                        <td class="${isLow ? "low-score" : "good-score"}">
+                            ${isLow ? "⚠️ Alerta" : "✅ Estable"}
+                        </td>
+                        <td style="text-align:center;">
+                            <span style="cursor:pointer; font-size:1.2em;" onclick="showDetail('${entryId}')" role="button" aria-label="Ver detalle">📝</span>
+                        </td>
+                    </tr>`;
+                        tbody.innerHTML += row;
+                    });
+                } catch (e) {
+                    console.error("Error en loadData:", e);
                 }
-
-                const tbody = document.querySelector("#historyTable tbody");
-                tbody.innerHTML = "";
-
-                if (data.length === 0) {
-                    tbody.innerHTML =
-                        '<tr><td colspan="4" style="text-align:center; color:#aaa;">No hay registros aún</td></tr>';
-                    return;
-                }
-
-                const reversedData = [...data].reverse();
-                reversedData.forEach((entry, index) => {
-                    // Si viene de Supabase usamos su id, si no el índice
-                    const entryId = entry.id || (data.length - 1 - index);
-                    const isLow = entry.total < 35;
-
-                    const row = `<tr>
-                    <td>${entry.date}</td>
-                    <td style="font-weight:bold; font-size:1.1em;">${entry.total} / 70</td>
-                    <td class="${isLow ? "low-score" : "good-score"}">
-                        ${isLow ? "⚠️ Alerta" : "✅ Estable"}
-                    </td>
-                    <td style="text-align:center;">
-                        <span style="cursor:pointer; font-size:1.2em;" onclick="showDetail('${entryId}')">📝</span>
-                    </td>
-                </tr>`;
-                    tbody.innerHTML += row;
-                });
             }
 
             async function showDetail(id) {
-                let entry;
-                if (currentUser && supabase && typeof id === 'string' && id.length > 10) {
-                    const { data, error } = await supabase
-                        .from('history')
-                        .select('*')
-                        .eq('id', id)
-                        .single();
-                    if (error) return;
-                    entry = data;
-                } else {
-                    const data = JSON.parse(localStorage.getItem("petQoL_History")) || [];
-                    entry = data[id];
+                try {
+                    let entry;
+                    if (currentUser && supabase && typeof id === 'string' && id.length > 10) {
+                        const { data, error } = await supabase
+                            .from('history')
+                            .select('*')
+                            .eq('id', id)
+                            .single();
+                        if (error) throw error;
+                        entry = data;
+                    } else {
+                        const data = getLocalHistory();
+                        entry = data[id];
+                    }
+                    if (!entry) return;
+
+                    const modal = document.getElementById("helpModal");
+                    const modalTitle = document.getElementById("modalTitle");
+                    const modalText = document.getElementById("modalText");
+
+                    modalTitle.innerText = `Detalle del Registro - ${entry.date || ''}`;
+
+                    let details = `Puntuación Total: ${entry.total || 0} / 70\n\n`;
+                    details += "DESGLOSE:\n";
+                    if (entry.scores) {
+                        for (const sId in entry.scores) {
+                            details += `- ${labels[sId] || sId}: ${entry.scores[sId]}\n`;
+                        }
+                    }
+
+                    if (entry.observations) {
+                        details += `\nOBSERVACIONES:\n${entry.observations}`;
+                    } else {
+                        details += `\nSIN OBSERVACIONES.`;
+                    }
+
+                    modalText.innerText = details;
+                    modal.style.display = "block";
+                } catch (e) {
+                    console.error("Error en showDetail:", e);
                 }
-                if (!entry) return;
-
-                const modal = document.getElementById("helpModal");
-                const modalTitle = document.getElementById("modalTitle");
-                const modalText = document.getElementById("modalText");
-
-                modalTitle.innerText = `Detalle del Registro - ${entry.date}`;
-
-                let details = `Puntuación Total: ${entry.total} / 70\n\n`;
-                details += "DESGLOSE:\n";
-                for (const id in entry.scores) {
-                    details += `- ${labels[id]}: ${entry.scores[id]}\n`;
-                }
-
-                if (entry.observations) {
-                    details += `\nOBSERVACIONES:\n${entry.observations}`;
-                } else {
-                    details += `\nSIN OBSERVACIONES.`;
-                }
-
-                modalText.innerText = details;
-                modal.style.display = "block";
             }
 
             async function saveEntry() {
-                let total = 0;
-                const scores = {};
-                ids.forEach((id) => {
-                    const value = parseInt(document.getElementById(id).value);
-                    scores[id] = value;
-                    total += value;
-                });
+                const saveBtn = document.getElementById('saveBtn');
+                if (saveBtn) saveBtn.disabled = true;
 
-                const observations =
-                    document.getElementById("observations").value;
-
-                // Formatear fecha bonita (ej: 18/11/2025 10:30)
-                const now = new Date();
-                const dateStr =
-                    now.toLocaleDateString("es-ES") +
-                    " " +
-                    now.toLocaleTimeString("es-ES", {
-                        hour: "2-digit",
-                        minute: "2-digit",
+                try {
+                    let total = 0;
+                    const scores = {};
+                    ids.forEach((id) => {
+                        const el = document.getElementById(id);
+                        const value = el ? parseInt(el.value) : 5;
+                        scores[id] = value;
+                        total += value;
                     });
 
-                const entry = {
-                    date: dateStr,
-                    total: total,
-                    scores: scores,
-                    observations: observations,
-                };
+                    const observations = document.getElementById("observations").value;
 
-                if (currentUser && supabase) {
-                    const { error } = await supabase
-                        .from('history')
-                        .insert([{ ...entry, user_id: currentUser.id }]);
+                    // Formatear fecha robusta
+                    const now = new Date();
+                    const day = String(now.getDate()).padStart(2, '0');
+                    const month = String(now.getMonth() + 1).padStart(2, '0');
+                    const year = now.getFullYear();
+                    const hours = String(now.getHours()).padStart(2, '0');
+                    const minutes = String(now.getMinutes()).padStart(2, '0');
+                    const dateStr = `${day}/${month}/${year} ${hours}:${minutes}`;
 
-                    if (error) {
-                        alert("Error al guardar en la nube: " + error.message);
-                        return;
+                    const entry = {
+                        date: dateStr,
+                        total: total,
+                        scores: scores,
+                        observations: observations,
+                    };
+
+                    if (currentUser && supabase) {
+                        const { error } = await supabase
+                            .from('history')
+                            .insert([{ ...entry, user_id: currentUser.id }]);
+
+                        if (error) {
+                            throw new Error("Error al guardar en la nube: " + error.message);
+                        }
+                    } else {
+                        const data = getLocalHistory();
+                        data.push(entry);
+                        if (!setLocalHistory(data)) return;
                     }
-                } else {
-                    const data = JSON.parse(localStorage.getItem("petQoL_History")) || [];
-                    data.push(entry);
-                    localStorage.setItem("petQoL_History", JSON.stringify(data));
+
+                    await loadData();
+                    alert(`Registro guardado con éxito.\nPuntuación: ${total}/70`);
+                    resetToDefault();
+                } catch (e) {
+                    console.error("Error en saveEntry:", e);
+                    alert("No se pudo guardar el registro: " + e.message);
+                } finally {
+                    if (saveBtn) saveBtn.disabled = false;
                 }
-
-                await loadData();
-                alert(`Registro guardado con éxito.\nPuntuación: ${total}/70`);
-
-                // Opcional: Volver a resetear a 5 después de guardar para la siguiente vez
-                resetToDefault();
             }
 
             async function clearData() {
@@ -595,16 +636,21 @@
                         "¿Estás seguro de borrar todo el historial? Esta acción no se puede deshacer.",
                     )
                 ) {
-                    if (currentUser && supabase) {
-                        const { error } = await supabase
-                            .from('history')
-                            .delete()
-                            .eq('user_id', currentUser.id);
-                        if (error) alert("Error al borrar datos: " + error.message);
-                    } else {
-                        localStorage.removeItem("petQoL_History");
+                    try {
+                        if (currentUser && supabase) {
+                            const { error } = await supabase
+                                .from('history')
+                                .delete()
+                                .eq('user_id', currentUser.id);
+                            if (error) throw error;
+                        } else {
+                            localStorage.removeItem("petQoL_History");
+                        }
+                        await loadData();
+                    } catch (e) {
+                        console.error("Error en clearData:", e);
+                        alert("Error al borrar datos: " + e.message);
                     }
-                    await loadData();
                 }
             }
 
@@ -672,21 +718,19 @@
                 }
             }
 
-            // Se ejecuta cuando la ventana termina de cargar
-            window.onload = async function () {
-                console.log("Página cargada. Configurando listeners...");
+            // Se ejecuta cuando el DOM está listo
+            document.addEventListener('DOMContentLoaded', function () {
+                console.log("DOM listo. Configurando listeners...");
 
                 const loginBtn = document.getElementById('loginBtn');
                 const logoutBtn = document.getElementById('logoutBtn');
+                const saveBtn = document.getElementById('saveBtn');
+                const clearBtn = document.getElementById('clearBtn');
 
-                if (loginBtn) {
-                    loginBtn.addEventListener('click', loginWithGoogle);
-                    console.log("Evento 'click' asignado a loginBtn");
-                }
-                if (logoutBtn) {
-                    logoutBtn.addEventListener('click', logout);
-                    console.log("Evento 'click' asignado a logoutBtn");
-                }
+                if (loginBtn) loginBtn.addEventListener('click', loginWithGoogle);
+                if (logoutBtn) logoutBtn.addEventListener('click', logout);
+                if (saveBtn) saveBtn.addEventListener('click', saveEntry);
+                if (clearBtn) clearBtn.addEventListener('click', clearData);
 
                 if (supabase) {
                     // Escuchar cambios de estado de auth
@@ -694,13 +738,18 @@
                         updateAuthUI(session?.user ?? null);
                     });
 
-                    // Verificar sesión inicial
-                    const { data: { session } } = await supabase.auth.getSession();
-                    updateAuthUI(session?.user ?? null);
+                    // Verificar sesión inicial (No bloqueante)
+                    supabase.auth.getSession().then(({ data: { session } }) => {
+                        updateAuthUI(session?.user ?? null);
+                    }).catch(err => {
+                        console.error("Error obteniendo sesión:", err);
+                        loadData();
+                    });
+                } else {
+                    loadData();
                 }
 
                 resetToDefault(); // Forza a que las barras y números coincidan en 5
-                loadData(); // Carga el historial
 
                 // Configurar el modal
                 const modal = document.getElementById("helpModal");
@@ -716,14 +765,14 @@
 
                 // Asignar eventos a los iconos de ayuda
                 document.querySelectorAll(".help-icon").forEach((icon) => {
-                    icon.onclick = function () {
+                    icon.addEventListener('click', function () {
                         const id = this.dataset.id;
                         modalTitle.innerText = labels[id];
                         modalText.innerText = helpTexts[id];
                         modal.style.display = "block";
-                    };
+                    });
                 });
-            };
+            });
         </script>
     </body>
 </html>
