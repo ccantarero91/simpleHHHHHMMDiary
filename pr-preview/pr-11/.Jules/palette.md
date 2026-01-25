@@ -1,3 +1,0 @@
-## 2025-01-23 - [Interactive Span Pattern]
-**Learning:** This application used non-semantic `<span>` elements for critical interactive components (help icons, modal close button), which lacked keyboard accessibility and screen reader support. Additionally, a global `button` CSS selector applied broad styles (like `width: 100%` and `margin-top`) that interfered with small, localized buttons.
-**Action:** When adding or fixing interactive elements in this app, always use `<button type="button">` and explicitly override the global `button` styles (resetting width, margin, and background) to maintain visual consistency while ensuring accessibility. Always include `aria-label` and `:focus-visible` styles.
