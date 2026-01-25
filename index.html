@@ -243,6 +243,43 @@
                 line-height: 1.6;
                 margin-top: 20px;
             }
+
+            /* Collapsible styles */
+            .collapsible-trigger {
+                background: none !important;
+                color: inherit !important;
+                width: 100% !important;
+                text-align: left !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: center !important;
+                border: none !important;
+                cursor: pointer;
+                font-size: inherit !important;
+                font-family: inherit !important;
+            }
+            .collapsible-trigger h3 {
+                margin: 0;
+                border: none;
+                padding: 0;
+                flex-grow: 1;
+            }
+            .collapsible-content {
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.3s ease-out;
+            }
+            .arrow {
+                transition: transform 0.3s;
+                font-size: 0.8em;
+                color: var(--text-light);
+                margin-left: 10px;
+            }
+            .collapsible-trigger[aria-expanded="true"] .arrow {
+                transform: rotate(180deg);
+            }
         </style>
     </head>
     <body>
@@ -263,13 +300,20 @@
         </div>
 
         <div class="card">
-            <h3>¿Qué es la escala HHHHHMM?</h3>
-            <p>
-                La escala <strong>HHHHHMM</strong> (Hurt, Hunger, Hydration, Hygiene, Happiness, Mobility, More Good Days) es una herramienta clínica diseñada para evaluar la calidad de vida de mascotas en cuidados paliativos o de edad avanzada. Desarrollada por la <a href="https://www.merckvetmanual.com/es-us/multimedia/table/la-escala-hhhhhmm" target="_blank">Dra. Alice Villalobos</a>, ayuda a los cuidadores a medir objetivamente el bienestar de su perro en siete áreas críticas.
-            </p>
-            <p>
-                El uso de este <strong>diario HHHHHHMMD</strong> (como a veces se denomina al seguimiento diario de estos parámetros) permite detectar cambios sutiles en la salud, ajustar tratamientos de dolor y, lo más importante, ayudar a decidir cuándo el bienestar del animal ya no es sostenible. Una puntuación superior a 35 se considera una calidad de vida aceptable. Este registro es fundamental para una comunicación precisa con su veterinario durante la etapa final de la vida de su mascota.
-            </p>
+            <button type="button" class="collapsible-trigger" aria-expanded="false" aria-controls="infoContent">
+                <h3>¿Qué es la escala HHHHHMM?</h3>
+                <span class="arrow">▼</span>
+            </button>
+            <div id="infoContent" class="collapsible-content">
+                <div style="padding-top: 15px;">
+                    <p>
+                        La escala <strong>HHHHHMM</strong> (Hurt, Hunger, Hydration, Hygiene, Happiness, Mobility, More Good Days) es una herramienta clínica diseñada para evaluar la calidad de vida de mascotas en cuidados paliativos o de edad avanzada. Desarrollada por la <a href="https://www.merckvetmanual.com/es-us/multimedia/table/la-escala-hhhhhmm" target="_blank">Dra. Alice Villalobos</a>, ayuda a los cuidadores a medir objetivamente el bienestar de su perro en siete áreas críticas.
+                    </p>
+                    <p>
+                        El uso de este <strong>diario HHHHHHMMD</strong> (como a veces se denomina al seguimiento diario de estos parámetros) permite detectar cambios sutiles en la salud, ajustar tratamientos de dolor y, lo más importante, ayudar a decidir cuándo el bienestar del animal ya no es sostenible. Una puntuación superior a 35 se considera una calidad de vida aceptable. Este registro es fundamental para una comunicación precisa con su veterinario durante la etapa final de la vida de su mascota.
+                    </p>
+                </div>
+            </div>
         </div>
 
         <div class="card">
@@ -428,6 +472,22 @@
                     });
                 });
 
+                // Collapsible Toggle
+                document.querySelectorAll('.collapsible-trigger').forEach(trigger => {
+                    trigger.addEventListener('click', () => {
+                        const content = document.getElementById(trigger.getAttribute('aria-controls'));
+                        const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+
+                        if (isExpanded) {
+                            content.style.maxHeight = '0';
+                            trigger.setAttribute('aria-expanded', 'false');
+                        } else {
+                            content.style.maxHeight = content.scrollHeight + 'px';
+                            trigger.setAttribute('aria-expanded', 'true');
+                        }
+                    });
+                });
+
                 window.addEventListener('click', (e) => {
                     if (e.target.classList.contains('modal')) {
                         e.target.style.display = 'none';
@@ -508,7 +568,10 @@
                         if (error) throw error;
                         history = data;
                     } else {
-                        history = getLocalHistory().reverse();
+                        // Para local storage, mapeamos el índice original antes de ordenar para mantener la referencia
+                        history = getLocalHistory()
+                            .map((entry, index) => ({ ...entry, localIndex: index }))
+                            .sort((a, b) => new Date(b.date) - new Date(a.date));
                     }
 
                     if (history.length === 0) {
@@ -519,7 +582,7 @@
                     historyContainer.style.display = 'block';
                     tbody.innerHTML = '';
 
-                    history.forEach((entry, index) => {
+                    history.forEach((entry) => {
                         const row = document.createElement('tr');
                         const dateObj = new Date(entry.date);
                         const dateStr = isNaN(dateObj.getTime()) ? entry.date : dateObj.toLocaleString();
@@ -530,7 +593,7 @@
                             <td class="${entry.total >= 35 ? 'good-score' : 'low-score'}">
                                 ${entry.total >= 35 ? '✅ Aceptable' : '⚠️ Crítico'}
                             </td>
-                            <td><button type="button" class="detail-btn" data-id="${entry.id || (history.length - 1 - index)}" aria-label="Ver detalles">📓</button></td>
+                            <td><button type="button" class="detail-btn" data-id="${entry.id || entry.localIndex}" aria-label="Ver detalles">📓</button></td>
                         `;
                         tbody.appendChild(row);
                     });
