@@ -307,7 +307,7 @@
             <div id="infoContent" class="collapsible-content">
                 <div style="padding-top: 15px;">
                     <p>
-                        La escala <strong>HHHHHMM</strong> (Hurt, Hunger, Hydration, Hygiene, Happiness, Mobility, More Good Days) es una herramienta clínica diseñada para evaluar la calidad de vida de mascotas en cuidados paliativos o de edad avanzada. Desarrollada por la <a href="https://www.merckvetmanual.com/es-us/multimedia/table/la-escala-hhhhhmm" target="_blank">Dra. Alice Villalobos</a>, ayuda a los cuidadores a medir objetivamente el bienestar de su perro en siete áreas críticas.
+                        La escala <strong>HHHHHMM</strong> (Hurt, Hunger, Hydration, Hygiene, Happiness, Mobility, More Good Days) es una herramienta clínica diseñada para evaluar la calidad de vida de mascotas en cuidados paliativos o de edad avanzada. Desarrollada por la <a href="https://www.merckvetmanual.com/es-us/multimedia/table/la-escala-hhhhhmm" target="_blank" rel="noopener noreferrer">Dra. Alice Villalobos</a>, ayuda a los cuidadores a medir objetivamente el bienestar de su perro en siete áreas críticas.
                     </p>
                     <p>
                         El uso de este <strong>diario HHHHHHMMD</strong> (como a veces se denomina al seguimiento diario de estos parámetros) permite detectar cambios sutiles en la salud, ajustar tratamientos de dolor y, lo más importante, ayudar a decidir cuándo el bienestar del animal ya no es sostenible. Una puntuación superior a 35 se considera una calidad de vida aceptable. Este registro es fundamental para una comunicación precisa con su veterinario durante la etapa final de la vida de su mascota.
@@ -587,20 +587,31 @@
                         const dateObj = new Date(entry.date);
                         const dateStr = isNaN(dateObj.getTime()) ? entry.date : dateObj.toLocaleString();
 
-                        row.innerHTML = `
-                            <td>${dateStr}</td>
-                            <td>${entry.total} / 70</td>
-                            <td class="${entry.total >= 35 ? 'good-score' : 'low-score'}">
-                                ${entry.total >= 35 ? '✅ Aceptable' : '⚠️ Crítico'}
-                            </td>
-                            <td><button type="button" class="detail-btn" data-id="${entry.id || entry.localIndex}" aria-label="Ver detalles">📓</button></td>
-                        `;
-                        tbody.appendChild(row);
-                    });
+                        const tdDate = document.createElement('td');
+                        tdDate.textContent = dateStr;
+                        row.appendChild(tdDate);
 
-                    // Add click listeners to detail buttons
-                    tbody.querySelectorAll('.detail-btn').forEach(btn => {
-                        btn.addEventListener('click', () => showDetail(btn.dataset.id));
+                        const tdScore = document.createElement('td');
+                        tdScore.textContent = `${entry.total} / 70`;
+                        row.appendChild(tdScore);
+
+                        const tdStatus = document.createElement('td');
+                        tdStatus.className = entry.total >= 35 ? 'good-score' : 'low-score';
+                        tdStatus.textContent = entry.total >= 35 ? '✅ Aceptable' : '⚠️ Crítico';
+                        row.appendChild(tdStatus);
+
+                        const tdDetail = document.createElement('td');
+                        const detailBtn = document.createElement('button');
+                        detailBtn.type = 'button';
+                        detailBtn.className = 'detail-btn';
+                        detailBtn.dataset.id = entry.id || entry.localIndex;
+                        detailBtn.setAttribute('aria-label', 'Ver detalles');
+                        detailBtn.textContent = '📓';
+                        detailBtn.addEventListener('click', () => showDetail(detailBtn.dataset.id));
+                        tdDetail.appendChild(detailBtn);
+                        row.appendChild(tdDetail);
+
+                        tbody.appendChild(row);
                     });
 
                 } catch (e) {
