@@ -466,20 +466,29 @@
                 updateHistoryTable();
             }
 
+            let isMigrating = false;
             async function checkMigration() {
+                if (isMigrating) return;
+
                 const localData = getLocalHistory();
                 if (localData.length > 0 && currentUser && supabaseClient) {
+                    isMigrating = true;
                     if (confirm(`Tienes ${localData.length} registros en este dispositivo que no están en la nube. ¿Deseas subirlos a tu cuenta?`)) {
-                        for (const entry of localData) {
-                            try {
+                        try {
+                            for (const entry of localData) {
                                 await supabaseClient.from('history').insert([{ ...entry, user_id: currentUser.id }]);
-                            } catch (e) {
-                                console.error("Error migrando entrada:", e);
                             }
+                            localStorage.removeItem('petQoL_History');
+                            alert("Datos sincronizados con éxito.");
+                            updateHistoryTable();
+                        } catch (e) {
+                            console.error("Error durante la migración:", e);
+                            alert("Hubo un error al sincronizar algunos datos.");
+                        } finally {
+                            isMigrating = false;
                         }
-                        localStorage.removeItem('petQoL_History');
-                        alert("Datos sincronizados con éxito.");
-                        updateHistoryTable();
+                    } else {
+                        isMigrating = false;
                     }
                 }
             }
