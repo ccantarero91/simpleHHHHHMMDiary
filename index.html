@@ -618,19 +618,22 @@
 
             async function showDetail(id) {
                 let entry = null;
+                const idStr = String(id).trim();
+                const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idStr);
+                const isInteger = /^\d+$/.test(idStr);
+
                 try {
-                    if (currentUser && supabaseClient && isNaN(id)) {
+                    if (isUuid && currentUser && supabaseClient) {
                         const { data, error } = await supabaseClient
                             .from('history')
                             .select('*')
-                            .eq('id', id)
+                            .eq('id', idStr)
                             .single();
                         if (error) throw error;
                         entry = data;
-                    } else {
+                    } else if (isInteger) {
                         const history = getLocalHistory();
-                        // Si id es un índice (para local)
-                        entry = history[id];
+                        entry = history[parseInt(idStr, 10)];
                     }
 
                     if (!entry) return;
