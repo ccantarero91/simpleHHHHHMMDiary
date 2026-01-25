@@ -536,7 +536,15 @@
                     if (confirm(`Tienes ${localData.length} registros en este dispositivo que no están en la nube. ¿Deseas subirlos a tu cuenta?`)) {
                         try {
                             for (const entry of localData) {
-                                await supabaseClient.from('history').insert([{ ...entry, user_id: currentUser.id }]);
+                                // Normalizar datos locales antiguos si existen
+                                const normalizedEntry = {
+                                    date: entry.date,
+                                    total: entry.total,
+                                    scores: entry.scores || entry.breakdown || {},
+                                    observations: entry.observations,
+                                    user_id: currentUser.id
+                                };
+                                await supabaseClient.from('history').insert([normalizedEntry]);
                             }
                             localStorage.removeItem('petQoL_History');
                             alert("Datos sincronizados con éxito.");
@@ -626,10 +634,10 @@
 
                 try {
                     let total = 0;
-                    const breakdown = {};
+                    const scores = {};
                     Object.keys(categories).forEach(id => {
                         const val = parseInt(document.getElementById(id).value);
-                        breakdown[id] = val;
+                        scores[id] = val;
                         total += val;
                     });
 
@@ -637,7 +645,7 @@
                     const entry = {
                         date: new Date().toISOString(),
                         total: total,
-                        breakdown: breakdown,
+                        scores: scores,
                         observations: observations
                     };
 
@@ -716,7 +724,7 @@
                     details += `Puntuación Total: ${entry.total} / 70\n\n`;
                     details += `DESGLOSE:\n`;
 
-                    const scores = entry.breakdown || entry.scores || {};
+                    const scores = entry.scores || {};
                     Object.keys(categories).forEach(catId => {
                         details += `- ${categories[catId].label}: ${scores[catId] || 0}\n`;
                     });
