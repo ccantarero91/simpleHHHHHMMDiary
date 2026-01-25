@@ -67,6 +67,13 @@ Para que el login funcione, necesitas conectar Supabase con Google Cloud:
 4. Pega el **ID de cliente** y el **Secreto de cliente** obtenidos en el paso A.5.
 5. Haz clic en **Save**.
 
+#### C. Configuración de URLs de Redirección (¡MUY IMPORTANTE!)
+Para evitar que Supabase te redirija a `localhost:3000` tras el inicio de sesión, debes configurar las URLs de tu proyecto:
+1. Ve a **Authentication > URL Configuration**.
+2. En **Site URL**, pon la URL principal de tu aplicación (ej: `https://tu-usuario.github.io/tu-repo/`).
+3. En **Redirect Allow List**, añade las URLs desde las que permites el inicio de sesión.
+   - Para soportar las vistas previas de Pull Requests, añade: `https://tu-usuario.github.io/tu-repo/**` (fíjate en los dos asteriscos al final para permitir cualquier subcarpeta).
+
 ## Seguridad
 Este proyecto utiliza **Row Level Security (RLS)**. Aunque la URL de Supabase y la llave Anónima son visibles en el código HTML, nadie puede leer ni modificar los datos de otros usuarios. Supabase verifica la identidad del usuario a través de Google antes de permitir cualquier operación en la base de datos.
 
