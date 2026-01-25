@@ -149,6 +149,20 @@
             button.delete-btn:hover {
                 background: #c0392b;
             }
+            button.detail-btn {
+                background: none;
+                border: none;
+                padding: 0;
+                margin-top: 0;
+                width: auto;
+                font-size: 1.2em;
+                cursor: pointer;
+                transition: transform 0.2s;
+            }
+            button.detail-btn:hover {
+                background: none;
+                transform: scale(1.1);
+            }
 
             table {
                 width: 100%;
@@ -360,7 +374,7 @@
                 placeholder="Añade aquí cualquier detalle relevante..."
             ></textarea>
 
-            <button onclick="saveEntry()">💾 Guardar Registro</button>
+            <button type="button" id="saveBtn" onclick="saveEntry()">💾 Guardar Registro</button>
         </div>
 
         <div class="card">
@@ -380,7 +394,7 @@
                 </thead>
                 <tbody></tbody>
             </table>
-            <button class="delete-btn" onclick="clearData()">
+            <button type="button" class="delete-btn" onclick="clearData()">
                 🗑️ Borrar Historial
             </button>
         </div>
@@ -493,7 +507,7 @@
                         ${isLow ? "⚠️ Alerta" : "✅ Estable"}
                     </td>
                     <td style="text-align:center;">
-                        <span style="cursor:pointer; font-size:1.2em;" onclick="showDetail('${entryId}')">📝</span>
+                        <button type="button" class="detail-btn" aria-label="Ver detalle del registro" onclick="showDetail('${entryId}')">📝</button>
                     </td>
                 </tr>`;
                     tbody.innerHTML += row;
@@ -539,54 +553,67 @@
             }
 
             async function saveEntry() {
-                let total = 0;
-                const scores = {};
-                ids.forEach((id) => {
-                    const value = parseInt(document.getElementById(id).value);
-                    scores[id] = value;
-                    total += value;
-                });
+                const saveBtn = document.getElementById("saveBtn");
+                const originalText = saveBtn.innerHTML;
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = "⌛ Guardando...";
 
-                const observations =
-                    document.getElementById("observations").value;
-
-                // Formatear fecha bonita (ej: 18/11/2025 10:30)
-                const now = new Date();
-                const dateStr =
-                    now.toLocaleDateString("es-ES") +
-                    " " +
-                    now.toLocaleTimeString("es-ES", {
-                        hour: "2-digit",
-                        minute: "2-digit",
+                try {
+                    let total = 0;
+                    const scores = {};
+                    ids.forEach((id) => {
+                        const value = parseInt(document.getElementById(id).value);
+                        scores[id] = value;
+                        total += value;
                     });
 
-                const entry = {
-                    date: dateStr,
-                    total: total,
-                    scores: scores,
-                    observations: observations,
-                };
+                    const observations =
+                        document.getElementById("observations").value;
 
-                if (currentUser && supabase) {
-                    const { error } = await supabase
-                        .from('history')
-                        .insert([{ ...entry, user_id: currentUser.id }]);
+                    // Formatear fecha bonita (ej: 18/11/2025 10:30)
+                    const now = new Date();
+                    const dateStr =
+                        now.toLocaleDateString("es-ES") +
+                        " " +
+                        now.toLocaleTimeString("es-ES", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                        });
 
-                    if (error) {
-                        alert("Error al guardar en la nube: " + error.message);
-                        return;
+                    const entry = {
+                        date: dateStr,
+                        total: total,
+                        scores: scores,
+                        observations: observations,
+                    };
+
+                    if (currentUser && supabase) {
+                        const { error } = await supabase
+                            .from('history')
+                            .insert([{ ...entry, user_id: currentUser.id }]);
+
+                        if (error) {
+                            alert("Error al guardar en la nube: " + error.message);
+                            return;
+                        }
+                    } else {
+                        const data = JSON.parse(localStorage.getItem("petQoL_History")) || [];
+                        data.push(entry);
+                        localStorage.setItem("petQoL_History", JSON.stringify(data));
                     }
-                } else {
-                    const data = JSON.parse(localStorage.getItem("petQoL_History")) || [];
-                    data.push(entry);
-                    localStorage.setItem("petQoL_History", JSON.stringify(data));
+
+                    await loadData();
+                    alert(`Registro guardado con éxito.\nPuntuación: ${total}/70`);
+
+                    // Opcional: Volver a resetear a 5 después de guardar para la siguiente vez
+                    resetToDefault();
+                } catch (err) {
+                    console.error("Error al guardar:", err);
+                    alert("Ocurrió un error inesperado al guardar el registro.");
+                } finally {
+                    saveBtn.disabled = false;
+                    saveBtn.innerHTML = originalText;
                 }
-
-                await loadData();
-                alert(`Registro guardado con éxito.\nPuntuación: ${total}/70`);
-
-                // Opcional: Volver a resetear a 5 después de guardar para la siguiente vez
-                resetToDefault();
             }
 
             async function clearData() {
