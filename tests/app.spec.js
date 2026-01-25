@@ -70,4 +70,54 @@ test.describe('HHHMM Diary', () => {
     await expect(page.locator('#helpTitle')).toContainText('Dolor');
     await expect(page.locator('#helpText')).toContainText('¿El dolor está controlado?');
   });
+
+  test('should have a collapsible information card', async ({ page }) => {
+    const trigger = page.locator('.collapsible-trigger');
+    const content = page.locator('#infoContent');
+
+    // Initially collapsed
+    await expect(content).toHaveCSS('max-height', '0px');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+    // Expand
+    await trigger.click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    const maxHeight = await content.evaluate(el => el.style.maxHeight);
+    expect(parseInt(maxHeight)).toBeGreaterThan(0);
+
+    // Collapse
+    await trigger.click();
+    await expect(content).toHaveCSS('max-height', '0px');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('should show entries in descending order of date', async ({ page }) => {
+    page.on('dialog', async dialog => {
+      if (dialog.message().includes('Registro guardado')) {
+        await dialog.dismiss();
+      }
+    });
+
+    const saveEntry = async (obs) => {
+      await page.fill('#observations', obs);
+      await page.click('#saveBtn');
+    };
+
+    await saveEntry('Oldest Entry');
+    await page.waitForTimeout(100);
+    await saveEntry('Newest Entry');
+
+    const rows = page.locator('#historyBody tr');
+    await expect(rows).toHaveCount(2);
+
+    // First row should be 'Newest Entry'
+    await rows.nth(0).locator('.detail-btn').click();
+    await expect(page.locator('#modalText')).toContainText('Newest Entry');
+    await page.click('#detailModal .close');
+
+    // Second row should be 'Oldest Entry'
+    await rows.nth(1).locator('.detail-btn').click();
+    await expect(page.locator('#modalText')).toContainText('Oldest Entry');
+    await page.click('#detailModal .close');
+  });
 });
